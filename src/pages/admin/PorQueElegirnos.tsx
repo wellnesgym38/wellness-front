@@ -2,40 +2,45 @@
 
 import { Check, MapPin } from "lucide-react";
 
-// Imágenes de BUNKER
-import imagen1 from "../../assets/img-bunker/imagen1.jpg";
-import imagen2 from "../../assets/img-bunker/imagen2.jpg";
-import imagen3 from "../../assets/img-bunker/imagen3.jpg";
-import imagen4 from "../../assets/img-bunker/imagen4.jpg";
+// Imágenes de WELLNESS GYM
+import imgDecision from "../../assets/img-wellness/decision.jpg";
+import imgMusculacion from "../../assets/img-wellness/musculacion.jpg";
+import imgPiscina from "../../assets/img-wellness/piscina.jpg";
+import imgSauna from "../../assets/img-wellness/sauna.jpg";
 
 export function PorQueElegirnos() {
   const gymInfo = {
     name: "WELLNESS GYM",
-    address: "Calle Carlos Davis, entre Calle Belzu y Calle José Pol, Cochabamba - Bolivia",
+    address:
+      "Calle Carlos Davis, entre Calle Belzu y Calle José Pol, Cochabamba - Bolivia",
     mapLink: "https://maps.app.goo.gl/h3RM6UtVPp2T3KSb8",
-    images: [imagen4, imagen2, imagen3, imagen1],
+    images: [imgDecision, imgMusculacion, imgPiscina, imgSauna],
   };
 
   const porQueElegirnos = [
     {
-      title: "Área de Fuerza y Musculación",
+      title: "Zona de Fuerza Total",
       description:
-        "Equipos de última generación para entrenamiento de pecho, espalda, piernas y brazos.",
+        "Racks, poleas y máquinas profesionales listas para tu mejor marca. No es falta de tiempo… es falta de decisión.",
+      position: "object-bottom",
     },
     {
-      title: "Área de Cardio",
+      title: "Musculación de Alto Nivel",
       description:
-        "Cintas de correr y equipos cardiovasculares para mejorar tu resistencia y quemar calorías.",
+        "Una amplia sala con equipos de última generación y mancuernas para esculpir cada músculo a tu ritmo.",
+      position: "object-center",
     },
     {
-      title: "Zona de Pesas y Entrenamiento Funcional",
+      title: "Piscina y Jacuzzi",
       description:
-        "Espacio completo con mancuernas, máquinas y áreas para rutinas de alto rendimiento.",
+        "Nada, relájate y recupera tus músculos en un espacio lleno de luz y naturaleza. Tu entreno no termina en las pesas.",
+      position: "object-center",
     },
     {
-      title: "Zona de Mancuernas",
+      title: "Sauna a Vapor",
       description:
-        "Espacio equipado con mancuernas y bancos para el entrenamiento de fuerza y tonificación muscular.",
+        "Elimina toxinas, suelta la tensión y sal renovado. El cierre perfecto para cada sesión de entrenamiento.",
+      position: "object-center",
     },
   ];
 
@@ -89,16 +94,17 @@ export function PorQueElegirnos() {
           {porQueElegirnos.map((item, index) => (
             <div
               key={index}
-              className="group relative overflow-hidden rounded-lg bg-secondary/30 border border-border hover:border-primary/30 transition-all duration-300"
+              className="group relative overflow-hidden rounded-lg bg-zinc-900 border border-border hover:border-primary/30 transition-all duration-300"
             >
-              <div className="aspect-square overflow-hidden">
+              {/* Imagen con degradado independiente */}
+              <div className="relative aspect-square overflow-hidden">
                 <img
                   src={gymInfo.images[index]}
                   alt={item.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className={`w-full h-full object-cover ${item.position} transition-transform duration-500 group-hover:scale-105`}
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-background/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
 
                 <div className="absolute top-3 right-3">
                   <div className="w-8 h-8 rounded-full bg-primary/20 backdrop-blur-sm flex items-center justify-center">
@@ -107,12 +113,13 @@ export function PorQueElegirnos() {
                 </div>
               </div>
 
+              {/* Títulos y descripciones con mayor contraste */}
               <div className="p-3 sm:p-4">
-                <h3 className="font-semibold mb-1 text-xs sm:text-sm">
+                <h3 className="font-bold text-white mb-2 text-sm sm:text-base">
                   {item.title}
                 </h3>
 
-                <p className="text-muted-foreground text-xs">
+                <p className="text-white text-xs sm:text-sm leading-relaxed">
                   {item.description}
                 </p>
               </div>

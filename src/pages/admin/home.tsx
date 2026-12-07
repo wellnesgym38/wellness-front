@@ -254,19 +254,29 @@ export function Home() {
                 Contacto
               </h4>
               <div className="space-y-4 text-muted-foreground">
-                <div className="flex gap-3">
+                <a
+                  href="https://maps.app.goo.gl/wr1xfeYdHLAZmWMV8"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex gap-3 hover:text-primary transition-colors"
+                >
                   <MapPin className="h-5 w-5 text-primary flex-shrink-0 mt-1" />
                   <div>
-                    <p className="font-medium text-foreground mb-1">WELLNESS GYM</p>
+                    <p className="font-medium text-foreground group-hover:text-primary transition-colors mb-1">WELLNESS GYM</p>
                     <p className="text-sm">
                       Calle Carlos Davis, entre Calle Belzu y Calle José Pol, Cochabamba - Bolivia
                     </p>
                   </div>
-                </div>
-                <div className="flex items-center gap-3">
+                </a>
+                <a
+                  href="https://wa.me/59177942055"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 hover:text-primary transition-colors"
+                >
                   <Phone className="h-5 w-5 text-primary" />
                   <span className="font-medium">77942055</span>
-                </div>
+                </a>
               </div>
             </div>
 
@@ -303,7 +313,7 @@ export function Home() {
                   <div className="flex justify-between items-center mb-2">
                     <span className="text-foreground">Domingos</span>
                     <span className="font-bold text-primary">
-                      3:00 AM - 1:00 PM
+                      9:00 AM - 1:00 PM
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground">
