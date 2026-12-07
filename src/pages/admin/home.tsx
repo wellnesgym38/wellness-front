@@ -204,12 +204,11 @@ export function Home() {
                 </div>
               </div>
               <p className="text-muted-foreground mb-6">
-                Transformando vidas a través del fitness desde 2010. Tu camino
-                hacia una vida más saludable y fuerte comienza aquí.
+                Supera tus límites, transforma tu cuerpo y conquista tu mejor versión.
               </p>
               <div className="flex gap-4">
                 <a
-                  href="https://www.facebook.com/p/Mutant-Tabata-GYM-100064005673205/"
+                  href="https://www.facebook.com/WellnessGym.bo/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-muted-foreground hover:text-primary transition-colors"
@@ -217,7 +216,7 @@ export function Home() {
                   <Facebook className="h-5 w-5" />
                 </a>
                 <a
-                  href="https://www.instagram.com/mutant_arsenal/"
+                  href="https://www.instagram.com/wellnessgym.bo/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-muted-foreground hover:text-primary transition-colors"
@@ -225,7 +224,7 @@ export function Home() {
                   <Instagram className="h-5 w-5" />
                 </a>
                 <a
-                  href="https://www.tiktok.com/@mutant_cbba.bo"
+                  href="https://www.tiktok.com/@wellnessgym.cbba"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-muted-foreground hover:text-primary transition-colors"
@@ -258,36 +257,15 @@ export function Home() {
                 <div className="flex gap-3">
                   <MapPin className="h-5 w-5 text-primary flex-shrink-0 mt-1" />
                   <div>
-                    <p className="font-medium text-foreground mb-1">WELLNESS GYM BUNKER</p>
+                    <p className="font-medium text-foreground mb-1">WELLNESS GYM</p>
                     <p className="text-sm">
-                      Av. San Martin entre Sucre y Bolivar, Cochabamba - Bolivia
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <MapPin className="h-5 w-5 text-primary flex-shrink-0 mt-1" />
-                  <div>
-                    <p className="font-medium text-foreground mb-1">WELLNESS GYM ARSENAL</p>
-                    <p className="text-sm">
-                      Av. Heroinas entre Av. Ayacucho y C. Nataniel Aguirre,
-                      Cochabamba - Bolivia
+                      Calle Carlos Davis, entre Calle Belzu y Calle José Pol, Cochabamba - Bolivia
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="h-5 w-5 text-primary" />
-                  <span className="font-medium">76989991</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Globe className="h-5 w-5 text-primary" />
-                  <a
-                    href="https://mutantgym.netlify.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-primary transition-colors"
-                  >
-                    https://mutantgym.netlify.app
-                  </a>
+                  <span className="font-medium">77942055</span>
                 </div>
               </div>
             </div>
@@ -303,7 +281,7 @@ export function Home() {
                   <div className="flex justify-between items-center mb-2">
                     <span className="text-foreground">Lunes - Viernes</span>
                     <span className="font-bold text-primary">
-                      6:00 AM - 10:00 PM
+                      5:00 AM - 10:00 PM
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground">
@@ -314,7 +292,7 @@ export function Home() {
                   <div className="flex justify-between items-center mb-2">
                     <span className="text-foreground">Sábados</span>
                     <span className="font-bold text-primary">
-                      8:00 AM - 3:00 PM
+                      8:00 AM - 5:00 PM
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground">
@@ -325,7 +303,7 @@ export function Home() {
                   <div className="flex justify-between items-center mb-2">
                     <span className="text-foreground">Domingos</span>
                     <span className="font-bold text-primary">
-                      8:00 AM - 3:00 PM
+                      3:00 AM - 1:00 PM
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground">

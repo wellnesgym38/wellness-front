@@ -118,7 +118,7 @@ export function CalcularIMC() {
         `${categoria ? `• Categoría: ${categoria}\n` : ""}\n` +
         `Quedo atento a su respuesta. ¡Gracias!`
     );
-    window.open(`https://wa.me/+59176989991?text=${mensaje}`, "_blank");
+    window.open(`https://wa.me/+59177942055?text=${mensaje}`, "_blank");
   };
 
   // Calcular IMC

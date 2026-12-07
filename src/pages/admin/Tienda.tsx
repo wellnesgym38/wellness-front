@@ -252,7 +252,7 @@ export function Tienda() {
     mensaje += "Gracias!";
 
     const mensajeEncoded = encodeURIComponent(mensaje);
-    window.open(`https://wa.me/59167461937?text=${mensajeEncoded}`, "_blank");
+    window.open(`https://wa.me/59177942055?text=${mensajeEncoded}`, "_blank");
 
     setCarrito([]);
     setShowCarrito(false);
