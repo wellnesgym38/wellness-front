@@ -1,0 +1,365 @@
+import axios from "axios";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
+export type MetodoCaja = "efectivo" | "qr";
+
+interface BackendCashBox {
+  id: number;
+  nombre: string;
+  sucursal_id: number;
+  estado: number;
+  estado_caja?: "abierta" | "cerrada";
+  total?: string;
+  total_qr?: string;
+}
+
+export interface CashBox {
+  idCaja: number;
+  nombre: string;
+  sucursalId: number;
+  estado: number;
+  estadoCaja?: "abierta" | "cerrada";
+  /** Saldo efectivo */
+  total: number;
+  /** Saldo QR */
+  totalQr: number;
+}
+
+interface BackendBranch {
+  id: number;
+  nombre: string;
+  estado: number;
+}
+
+export interface Branch {
+  idSucursal: number;
+  nombre: string;
+  estado: number;
+}
+
+interface BackendTransaction {
+  id: number;
+  caja_id: number;
+  tipo: 'ingreso' | 'egreso' | 'apertura' | 'cierre';
+  metodo?: MetodoCaja;
+  descripcion: string;
+  monto: string;
+  fecha: string;
+  usuario_id: number;
+  empleado_nombre: string;
+}
+
+export interface Transaction {
+  idTransaccion: number;
+  cajaId: number;
+  type: 'ingreso' | 'egreso' | 'apertura' | 'cierre';
+  metodo: MetodoCaja;
+  description: string;
+  amount: number;
+  date: string;
+  usuarioId: number;
+  empleadoNombre: string;
+}
+
+interface BackendCashBoxStatus {
+  monto_final: string;
+  monto_qr?: string;
+  estado_caja?: "abierta" | "cerrada";
+}
+
+export interface CashBoxStatus {
+  /** Saldo efectivo */
+  montoFinal: number;
+  /** Saldo QR */
+  montoQr: number;
+  estadoCaja?: "abierta" | "cerrada";
+}
+
+export interface TransactionsResponse {
+  transactions: Transaction[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface FilterTotals {
+  totalIngresos: number;
+  totalEgresos: number;
+  totalCaja: number;
+}
+
+export type TransactionTypeFilter =
+  | "all"
+  | "ingreso"
+  | "egreso"
+  | "apertura"
+  | "cierre";
+
+export type SortOrder = "asc" | "desc";
+
+export interface TransactionsFilters {
+  dateFilterType?:
+    | "all"
+    | "specific"
+    | "range"
+    | "today"
+    | "yesterday"
+    | "thisWeek"
+    | "lastWeek"
+    | "thisMonth"
+    | "lastMonth";
+  specificDate?: string;
+  startDate?: string;
+  endDate?: string;
+  type?: TransactionTypeFilter;
+  /** Parte de la caja: efectivo o qr */
+  metodo?: MetodoCaja;
+  empleado?: string;
+  sortOrder?: SortOrder;
+  page?: number;
+  pageSize?: number;
+}
+
+const api = axios.create({
+  baseURL: API_URL,
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// ============================================
+// SUCURSALES
+// ============================================
+export const getBranches = async (): Promise<Branch[]> => {
+  try {
+    const response = await api.get<BackendBranch[]>("/cash/branches");
+    return response.data.map((branch) => ({
+      idSucursal: branch.id,
+      nombre: branch.nombre,
+      estado: branch.estado,
+    }));
+  } catch (error) {
+    console.error("Error fetching branches:", error);
+    throw new Error("No se pudieron cargar las sucursales");
+  }
+};
+
+// ============================================
+// CAJAS POR SUCURSAL
+// ============================================
+export const getCashBoxesByBranch = async (
+  branchId: number
+): Promise<CashBox[]> => {
+  try {
+    const response = await api.get<BackendCashBox[]>(
+      `/cash/branches/${branchId}/cashboxes`
+    );
+    return response.data.map((cashbox) => ({
+      idCaja: cashbox.id,
+      nombre: cashbox.nombre,
+      sucursalId: cashbox.sucursal_id,
+      estado: cashbox.estado,
+      estadoCaja: cashbox.estado_caja,
+      total: parseFloat(cashbox.total || "0"),
+      totalQr: parseFloat(cashbox.total_qr || "0"),
+    }));
+  } catch (error) {
+    console.error("Error fetching cash boxes:", error);
+    throw new Error("No se pudieron cargar las cajas");
+  }
+};
+
+// ============================================
+// ESTADO DE CAJA
+// ============================================
+export const getCashBoxStatus = async (
+  cashBoxId: number
+): Promise<CashBoxStatus> => {
+  try {
+    const response = await api.get<BackendCashBoxStatus>(
+      `/cash/cashboxes/${cashBoxId}/status`
+    );
+    return {
+      montoFinal: parseFloat(response.data.monto_final || "0"),
+      montoQr: parseFloat(response.data.monto_qr || "0"),
+      estadoCaja: response.data.estado_caja,
+    };
+  } catch (error) {
+    console.error("Error fetching cash box status:", error);
+    throw new Error("No se pudo cargar el estado de la caja");
+  }
+};
+
+// ============================================
+// MOVIMIENTOS POR CAJA
+// ============================================
+export const getTransactionsByCashBox = async (
+  cashBoxId: number,
+  filters: TransactionsFilters = {},
+  page: number = 1,
+  pageSize: number = 20
+): Promise<TransactionsResponse> => {
+  try {
+    console.log("🔄 Obteniendo transacciones con filtros:", filters, {
+      page,
+      pageSize,
+    });
+
+    const params: any = {
+      page,
+      pageSize,
+    };
+
+    if (filters.dateFilterType) params.dateFilterType = filters.dateFilterType;
+    if (filters.specificDate) params.specificDate = filters.specificDate;
+    if (filters.startDate) params.startDate = filters.startDate;
+    if (filters.endDate) params.endDate = filters.endDate;
+    if (filters.type && filters.type !== "all") params.type = filters.type;
+    if (filters.metodo) params.metodo = filters.metodo;
+    if (filters.empleado&& filters.empleado !== "all")
+      params.empleado = filters.empleado;
+    if (filters.sortOrder) params.sortOrder = filters.sortOrder;
+
+    const response = await api.get<{
+      transactions: BackendTransaction[];
+      pagination: {
+        page: number;
+        pageSize: number;
+        total: number;
+        totalPages: number;
+      };
+    }>(`/cash/cashboxes/${cashBoxId}/transactions`, { params });
+
+    console.log(
+      `✅ Transacciones obtenidas: ${response.data.transactions.length} registros`
+    );
+    console.log(
+      `📄 Paginación: Página ${response.data.pagination.page} de ${response.data.pagination.totalPages}`
+    );
+
+    const processedTransactions = response.data.transactions.map(
+      (transaction: BackendTransaction) => ({
+        idTransaccion: transaction.id,
+        cajaId: transaction.caja_id,
+        type: transaction.tipo,
+        metodo: transaction.metodo || "efectivo",
+        description: transaction.descripcion,
+        amount: parseFloat(transaction.monto),
+        date: transaction.fecha, // Se deja tal cual viene de la BD
+        usuarioId: transaction.usuario_id,
+        empleadoNombre:
+          transaction.empleado_nombre || `Usuario ${transaction.usuario_id}`,
+      })
+    );
+
+    return {
+      transactions: processedTransactions,
+      pagination: response.data.pagination,
+    };
+  } catch (error: any) {
+    console.error("❌ Error fetching transactions:", error);
+
+    if (error.response?.status === 400) {
+      throw new Error(error.response.data.error || "Parámetros inválidos");
+    }
+
+    throw new Error(
+      error.response?.data?.error || "No se pudieron cargar las transacciones"
+    );
+  }
+};
+
+// ============================================
+// TOTALES DE MOVIMIENTOS (mismos filtros, sin paginación)
+// ============================================
+export const getTotalTransactions = async (
+  params: {
+    cashBoxId: number;
+    dateFilterType?: string;
+    specificDate?: string;
+    startDate?: string;
+    endDate?: string;
+    type?: TransactionTypeFilter;
+    metodo?: MetodoCaja;
+    empleado?: string;
+  }
+): Promise<FilterTotals> => {
+  try {
+    console.log("📊 Obteniendo totales de transacciones con filtros:", params);
+
+    const searchParams = new URLSearchParams();
+
+    if (params.cashBoxId)
+      searchParams.append("cashBoxId", params.cashBoxId.toString());
+    if (params.dateFilterType)
+      searchParams.append("dateFilterType", params.dateFilterType);
+    if (params.specificDate)
+      searchParams.append("specificDate", params.specificDate);
+    if (params.startDate) searchParams.append("startDate", params.startDate);
+    if (params.endDate) searchParams.append("endDate", params.endDate);
+    if (params.type && params.type !== "all")
+      searchParams.append("type", params.type);
+    if (params.metodo) searchParams.append("metodo", params.metodo);
+    if (params.empleado && params.empleado !== "all")
+      searchParams.append("empleado", params.empleado);
+
+    const response = await api.get<FilterTotals>(
+      `/cash/totals?${searchParams.toString()}`
+    );
+
+    console.log("✅ Totales de transacciones obtenidos:", response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error(
+      "❌ Error fetching transaction totals:",
+      error.response?.data || error.message
+    );
+
+    return {
+      totalIngresos: 0,
+      totalEgresos: 0,
+      totalCaja: 0,
+    };
+  }
+};
+
+// ============================================
+// MOVIMIENTOS DE LACTOBAR
+// ============================================
+export const getLactobarTransactions = async (
+  branchId: number
+): Promise<Transaction[]> => {
+  try {
+    const response = await api.get<BackendTransaction[]>(
+      `/cash/branches/${branchId}/lactobar/transactions`
+    );
+
+    return response.data.map((transaction: BackendTransaction) => ({
+      idTransaccion: transaction.id,
+      cajaId: transaction.caja_id,
+      type: transaction.tipo,
+      metodo: transaction.metodo || "efectivo",
+      description: transaction.descripcion,
+      amount: parseFloat(transaction.monto),
+      date: transaction.fecha,
+      usuarioId: transaction.usuario_id,
+      empleadoNombre:
+        transaction.empleado_nombre || `Usuario ${transaction.usuario_id}`,
+    }));
+  } catch (error) {
+    console.error("Error fetching lactobar transactions:", error);
+    throw new Error("No se pudieron cargar las transacciones del lactobar");
+  }
+};
