@@ -422,6 +422,7 @@ export function MembersList() {
   const [searchTerm, setSearchTerm] = useState("");
   const [serviceFilter, setServiceFilter] = useState("all");
   const [sucursalFilter, setSucursalFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [availableServices, setAvailableServices] = useState<string[]>([]);
   const [availableBranches, setAvailableBranches] = useState<
     { id: string; name: string }[]
@@ -550,7 +551,7 @@ export function MembersList() {
           itemsPerPage,
           search,
           serviceFilter,
-          "all",
+          statusFilter,
           sucursalFilter,
         );
 
@@ -625,7 +626,7 @@ export function MembersList() {
         setLoading(false);
       }
     },
-    [itemsPerPage, serviceFilter, sucursalFilter],
+    [itemsPerPage, serviceFilter, statusFilter, sucursalFilter],
   );
 
   // ✅ useEffect para manejar búsquedas (con debounce)
@@ -651,7 +652,7 @@ export function MembersList() {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm, serviceFilter, sucursalFilter]);
+  }, [searchTerm, serviceFilter, statusFilter, sucursalFilter]);
 
   // ✅ useEffect para cargar cuando cambia la página
   useEffect(() => {
@@ -945,6 +946,10 @@ export function MembersList() {
     setSucursalFilter(value);
   };
 
+  const handleStatusFilterChange = (value: string) => {
+    setStatusFilter(value);
+  };
+
   // Función para cambiar de página
   const handlePageChange = (page: number) => {
     if (page < 1 || page > totalPages) return;
@@ -980,7 +985,7 @@ export function MembersList() {
           <CardTitle>Buscar y Filtrar</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 ${userData?.rol === "admin" ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
             <div className="lg:col-span-2 search-section">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
@@ -1015,6 +1020,23 @@ export function MembersList() {
                         {service}
                       </SelectItem>
                     ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Select
+                value={statusFilter}
+                onValueChange={handleStatusFilterChange}
+                disabled={loading}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Estado" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos los estados</SelectItem>
+                  <SelectItem value="active">Activos</SelectItem>
+                  <SelectItem value="inactive">Inactivos</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1088,6 +1110,24 @@ export function MembersList() {
                           {service}
                         </SelectItem>
                       ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-sm mb-1 block">Estado</Label>
+                <Select
+                  value={statusFilter}
+                  onValueChange={handleStatusFilterChange}
+                  disabled={loading}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Estado" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos los estados</SelectItem>
+                    <SelectItem value="active">Activos</SelectItem>
+                    <SelectItem value="inactive">Inactivos</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
