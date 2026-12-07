@@ -20,7 +20,7 @@ export function PorQueElegirnos() {
 
   const gymInfo = {
     BUNKER: {
-      name: "MUTANT BUNKER",
+      name: "WELLNESS GYM BUNKER",
       address: "Av. San Martin entre Sucre y Bolivar, Cochabamba - Bolivia",
       mapLink: "https://maps.app.goo.gl/7GeYA6ytZD5zmr2u7",
       // Cambiamos el orden de las imágenes: imagen4 pasa a la posición 0, imagen1 a la posición 3
@@ -28,7 +28,7 @@ export function PorQueElegirnos() {
       // Las descripciones se usarán directamente en porQueElegirnos para BUNKER
     },
     ARSENAL: {
-      name: "MUTANT ARSENAL",
+      name: "WELLNESS GYM ARSENAL",
       address:
         "Av. Heroinas entre Av. Ayacucho y C. Nataniel Aguirre, Cochabamba - Bolivia",
       mapLink: "https://maps.app.goo.gl/7GTj5mnJ5buRhAht8",

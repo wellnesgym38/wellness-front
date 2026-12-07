@@ -559,7 +559,7 @@ export function ReporteEmpleados() {
                 <Bar
                   dataKey="diasAtraso"
                   name="Días con atraso"
-                  fill="#F59E0B"
+                  fill="#C41E32"
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>

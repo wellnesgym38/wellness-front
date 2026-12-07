@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Eye, EyeOff, LogIn } from "lucide-react";
-import mutantLogo from "@/assets/mutant-logo.png";
+import wellnessLogo from "@/assets/wellness-logo-dark.png";
 import { checkSuscripcion } from "@/api/suscripcionApi";
 import { SucursalSelectorDialog } from "@/pages/admin/SucursalSelectorDialog";
 
@@ -195,7 +195,7 @@ export function LoginForm() {
 
       <Card className="w-full max-w-md gym-card relative">
         <CardHeader className="text-center space-y-4">
-          <img src={mutantLogo} alt="MUTANT Gym" className="h-16 mx-auto" />
+          <img src={wellnessLogo} alt="WELLNESS GYM" className="h-16 mx-auto" />
           <CardTitle className="text-3xl font-bold text-primary">
             INICIAR SESIÓN
           </CardTitle>

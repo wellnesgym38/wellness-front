@@ -110,7 +110,7 @@ export function CalcularIMC() {
     if (imc !== null) imcTexto = imc.toString();
 
     const mensaje = encodeURIComponent(
-      `Hola, me gustaría recibir asesoría para un plan nutricional personalizado para mi proceso en el gimnasio Mutant.\n\n` +
+      `Hola, me gustaría recibir asesoría para un plan nutricional personalizado para mi proceso en el gimnasio Wellness Gym.\n\n` +
         `Mis datos actuales son:\n` +
         `• Peso: ${peso} kg\n` +
         `• Altura: ${altura} cm\n` +
@@ -258,7 +258,7 @@ export function CalcularIMC() {
               </span>
             </div>
 
-            <div className="text-5xl sm:text-6xl font-black text-primary mb-1 drop-shadow-[0_0_20px_rgba(250,204,21,0.3)]">
+            <div className="text-5xl sm:text-6xl font-black text-primary mb-1 drop-shadow-[0_0_20px_rgba(196,30,50,0.3)]">
               {imc}
             </div>
             <div className="text-xs sm:text-sm font-medium text-muted-foreground mb-4">
@@ -348,7 +348,7 @@ export function CalcularIMC() {
     <div className="space-y-2.5">
       <Button
         onClick={() => (window.location.hash = "unete-ahora")}
-        className="w-full gym-gradient text-primary-foreground font-bold h-12 text-sm sm:text-base rounded-lg hover:shadow-[0_0_30px_rgba(250,204,21,0.3)] transition-all gap-2"
+        className="w-full gym-gradient text-primary-foreground font-bold h-12 text-sm sm:text-base rounded-lg hover:shadow-[0_0_30px_rgba(196,30,50,0.3)] transition-all gap-2"
       >
         <Target className="h-4 w-4" />
         ¡Comienza tu Transformación!
@@ -441,7 +441,7 @@ export function CalcularIMC() {
 
                     <Button
                       onClick={calcularIMC}
-                      className="w-full gym-gradient text-primary-foreground font-bold h-12 text-base rounded-lg gap-2 hover:shadow-[0_0_30px_rgba(250,204,21,0.3)] transition-all"
+                      className="w-full gym-gradient text-primary-foreground font-bold h-12 text-base rounded-lg gap-2 hover:shadow-[0_0_30px_rgba(196,30,50,0.3)] transition-all"
                     >
                       <Calculator className="h-5 w-5" />
                       Calcular IMC

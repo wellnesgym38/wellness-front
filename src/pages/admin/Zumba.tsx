@@ -649,9 +649,9 @@ const loadInstructors = async () => {
                           modifiersClassNames={{
                             range: "bg-primary/20 rounded-none",
                             rangeStart:
-                              "bg-yellow-400 text-black font-bold rounded-l-md hover:bg-yellow-500",
+                              "bg-primary text-primary-foreground font-bold rounded-l-md hover:bg-primary/90",
                             rangeEnd:
-                              "bg-yellow-400 text-black font-bold rounded-r-md hover:bg-yellow-500",
+                              "bg-primary text-primary-foreground font-bold rounded-r-md hover:bg-primary/90",
                           }}
                           className="rounded-md"
                         />

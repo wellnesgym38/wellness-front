@@ -705,7 +705,7 @@ export function Services() {
             Gestión de Servicios
           </h1>
           <p className="text-muted-foreground text-sm sm:text-base">
-            Administra los servicios ofrecidos en el gimnasio MUTANT
+            Administra los servicios ofrecidos en el gimnasio WELLNESS GYM
           </p>
         </div>
 

@@ -359,7 +359,7 @@ export function Consultar() {
                       <div className="p-4 md:p-6 rounded-xl bg-gradient-to-br from-black to-gray-900 border border-gray-800 shadow-lg">
                         <div className="flex flex-col gap-4 md:flex-row md:items-start justify-between mb-6">
                           <div className="flex items-start gap-3 md:gap-4">
-                            <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-br from-primary to-yellow-500 flex items-center justify-center flex-shrink-0">
+                            <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-br from-primary to-red-900 flex items-center justify-center flex-shrink-0">
                               <User className="h-5 w-5 md:h-6 md:w-6 text-black" />
                             </div>
                             <div>

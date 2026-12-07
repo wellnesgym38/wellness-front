@@ -238,7 +238,7 @@ export function Tienda() {
   const enviarPedidoWhatsApp = () => {
     if (carrito.length === 0) return;
 
-    let mensaje = "*PEDIDO MUTANT STORE*\n\n";
+    let mensaje = "*PEDIDO WELLNESS GYM STORE*\n\n";
     mensaje += "Hola! Me gustaria realizar el siguiente pedido:\n\n";
     mensaje += "*PRODUCTOS:*\n";
 
@@ -304,7 +304,7 @@ export function Tienda() {
               <ShoppingBag className="h-7 w-7 text-primary" />
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground tracking-tight">
-              MUTANT{" "}
+              WELLNESS GYM{" "}
               <span className="bg-gradient-to-r from-primary via-primary/90 to-primary bg-clip-text text-transparent">
                 STORE
               </span>
@@ -318,7 +318,7 @@ export function Tienda() {
         {/* ============ CARRITO FLOTANTE ============ */}
         <button
           onClick={() => setShowCarrito(true)}
-          className="fixed bottom-6 right-6 z-40 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full p-4 shadow-[0_0_30px_rgba(250,204,21,0.4)] hover:scale-110 transition-all duration-300"
+          className="fixed bottom-6 right-6 z-40 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full p-4 shadow-[0_0_30px_rgba(196,30,50,0.4)] hover:scale-110 transition-all duration-300"
           aria-label="Ver carrito"
         >
           <div className="relative">
@@ -495,7 +495,7 @@ export function Tienda() {
                         className={cn(
                           "h-1.5 rounded-full transition-all duration-300",
                           index === currentIndex
-                            ? "w-8 bg-primary shadow-[0_0_10px_rgba(250,204,21,0.5)]"
+                            ? "w-8 bg-primary shadow-[0_0_10px_rgba(196,30,50,0.5)]"
                             : "w-1.5 bg-muted hover:bg-muted-foreground"
                         )}
                         aria-label={`Ir al producto ${index + 1}`}

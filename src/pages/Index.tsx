@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Fingerprint, Settings, Dumbbell } from "lucide-react";
-import mutantLogo from "@/assets/mutant-logo.png";
+import wellnessLogo from "@/assets/wellness-logo-dark.png";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -12,9 +12,9 @@ const Index = () => {
       <div className="text-center space-y-8 max-w-4xl">
         {/* Header */}
         <div className="space-y-4">
-          <img src={mutantLogo} alt="MUTANT Gym" className="h-24 mx-auto" />
-          <h1 className="text-6xl font-bold text-primary" style={{color: '#f0d000'}}>MUTANT</h1>
-          <p className="text-2xl text-muted-foreground" style={{color: '#b8a000'}}>Sistema de Control de Gimnasio</p>
+          <img src={wellnessLogo} alt="WELLNESS GYM" className="h-24 mx-auto" />
+          <h1 className="text-6xl font-bold text-primary">WELLNESS GYM</h1>
+          <p className="text-2xl text-muted-foreground">Sistema de Control de Gimnasio</p>
         </div>
 
         {/* Action Cards */}
@@ -62,7 +62,7 @@ const Index = () => {
             </CardHeader>
             <CardContent className="text-center">
               <p className="text-muted-foreground">
-                Sistema integral para la gestión y control de acceso del gimnasio MUTANT
+                Sistema integral para la gestión y control de acceso del gimnasio WELLNESS GYM
               </p>
             </CardContent>
           </Card>
@@ -71,7 +71,7 @@ const Index = () => {
         {/* Footer */}
         <div className="mt-12 pt-8 border-t border-border">
           <p className="text-muted-foreground">
-            © 2024 MUTANT Gym - Sistema de Control Integral
+            © 2024 WELLNESS GYM - Sistema de Control Integral
           </p>
         </div>
       </div>

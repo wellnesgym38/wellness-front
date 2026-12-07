@@ -317,12 +317,12 @@ export function UneteAhora() {
               transition={{ duration: 0.8, ease: "easeOut" }}
               className="relative text-3xl sm:text-4xl font-black tracking-tight"
             >
-              <span className="relative inline-block bg-gradient-to-r from-primary via-primary/90 to-primary bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(250,204,21,0.5)]">
-                MUTANT GYM
+              <span className="relative inline-block bg-gradient-to-r from-primary via-primary/90 to-primary bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(196,30,50,0.5)]">
+                WELLNESS GYM
               </span>
             </motion.h1>
 
-            <div className="h-0.5 mt-2 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_10px_rgba(250,204,21,0.6)]" />
+            <div className="h-0.5 mt-2 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_10px_rgba(196,30,50,0.6)]" />
           </div>
         </motion.div>
 
@@ -381,7 +381,7 @@ export function UneteAhora() {
                       <Button
                         onClick={buscarUsuario}
                         disabled={!ciBusqueda.trim() || buscando}
-                        className="w-full gym-gradient text-primary-foreground font-bold h-13 text-base rounded-lg hover:shadow-[0_0_25px_rgba(250,204,21,0.3)] transition-all duration-300"
+                        className="w-full gym-gradient text-primary-foreground font-bold h-13 text-base rounded-lg hover:shadow-[0_0_25px_rgba(196,30,50,0.3)] transition-all duration-300"
                       >
                         {buscando ? (
                           <>
@@ -622,7 +622,7 @@ export function UneteAhora() {
                         !!ciError ||
                         !!phoneError
                       }
-                      className="w-full gym-gradient text-primary-foreground font-bold h-13 text-base rounded-lg hover:shadow-[0_0_25px_rgba(250,204,21,0.3)] transition-all duration-300"
+                      className="w-full gym-gradient text-primary-foreground font-bold h-13 text-base rounded-lg hover:shadow-[0_0_25px_rgba(196,30,50,0.3)] transition-all duration-300"
                     >
                       {registrando ? (
                         <>
@@ -877,7 +877,7 @@ export function UneteAhora() {
                               Sin planes activos
                             </p>
                             <p className="text-foreground text-xs leading-relaxed">
-                              Acércate a recepción de Mutant Gym para adquirir
+                              Acércate a recepción de Wellness Gym para adquirir
                               un plan.
                             </p>
                           </div>
@@ -913,7 +913,7 @@ export function UneteAhora() {
                 <UserCheck className="h-8 w-8 text-primary" />
               </div>
               <h3 className="text-lg font-bold mb-1.5 text-foreground">
-                ¡Bienvenido a MUTANT GYM!
+                ¡Bienvenido a WELLNESS GYM!
               </h3>
               <p className="text-muted-foreground text-xs mb-3">
                 Tus datos han sido guardados exitosamente.
@@ -970,7 +970,7 @@ export function UneteAhora() {
           <DialogFooter className="pt-2">
             <Button
               onClick={handleCloseModal}
-              className="w-full gym-gradient text-primary-foreground font-bold h-11 text-sm rounded-lg hover:shadow-[0_0_25px_rgba(250,204,21,0.3)] transition-all duration-300"
+              className="w-full gym-gradient text-primary-foreground font-bold h-11 text-sm rounded-lg hover:shadow-[0_0_25px_rgba(196,30,50,0.3)] transition-all duration-300"
             >
               <CheckCircle className="h-4 w-4 mr-2" />
               Entendido

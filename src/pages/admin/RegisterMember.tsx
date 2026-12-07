@@ -1779,7 +1779,7 @@ export function RegisterMember() {
             Inscribir Nuevo Miembro
           </h1>
           <p className="text-muted-foreground">
-            Registra un nuevo cliente en el gimnasio MUTANT
+            Registra un nuevo cliente en el gimnasio WELLNESS GYM
           </p>
         </div>
       </div>

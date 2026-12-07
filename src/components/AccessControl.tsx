@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Fingerprint, Clock, CheckCircle, XCircle } from "lucide-react";
-import mutantLogo from "@/assets/mutant-logo.png";
+import wellnessLogo from "@/assets/wellness-logo-dark.png";
 
 interface Service {
   id: string;
@@ -102,7 +102,7 @@ export function AccessControl() {
       <div className="w-full max-w-2xl space-y-6">
         {/* Header */}
         <div className="text-center space-y-4">
-          <img src={mutantLogo} alt="MUTANT Gym" className="h-16 mx-auto" />
+          <img src={wellnessLogo} alt="WELLNESS GYM" className="h-16 mx-auto" />
           <h1 className="text-4xl font-bold text-primary">SISTEMA DE ACCESO</h1>
           <p className="text-muted-foreground">Coloca tu huella para acceder</p>
         </div>

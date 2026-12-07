@@ -41,7 +41,7 @@ import {
 import { DateFilterType } from "@/components/DateFilters";
 import { useToast } from "@/hooks/use-toast";
 
-const COLORS = ["#FBBF24", "#F59E0B", "#D4AF37", "#F6E05E", "#FFD700", "#EAB308", "#FCD34D", "#FFE4A0", "#FFE69E"];
+const COLORS = ["#C41E32", "#F5F5F5", "#8E1324", "#E04555", "#A3A3A3", "#5C0B17", "#F28B95", "#737373", "#D9606C"];
 
 // ✅ FIX: Devuelve un Date con la hora de Bolivia (UTC-4 fijo, sin horario de verano)
 // NO usar toISOString() después porque eso vuelve a convertir a UTC.
@@ -618,7 +618,7 @@ export function ReporteProductos() {
                 <YAxis fontSize={12} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend />
-                <Bar dataKey="ventas" fill="#FBBF24" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="ventas" fill="#C41E32" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>

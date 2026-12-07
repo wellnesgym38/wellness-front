@@ -43,7 +43,7 @@ import { toast } from "@/hooks/use-toast";
 import { useFingerprintIdentify } from "@/hooks/useFingerprintIdentify";
 import * as AccessApi from "@/api/AccessApi";
 import { ApiMember } from "@/api/AccessApi";
-import mutantLogo from "@/assets/mutant-logo.png";
+import wellnessLogo from "@/assets/wellness-logo-dark.png";
 import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
 import { SellProducts } from "@/pages/admin/SellProducts";
 import { SucursalSelectorDialog } from "@/pages/admin/SucursalSelectorDialog";
@@ -701,8 +701,8 @@ export function AdminLayout() {
           </Button>
 
           <img
-            src={mutantLogo}
-            alt="MUTANT"
+            src={wellnessLogo}
+            alt="WELLNESS GYM"
             className={`h-[50px] w-auto flex-shrink-0 object-contain transition-all duration-300 ${
               sidebarCollapsed ? "ml-0" : ""
             }`}
