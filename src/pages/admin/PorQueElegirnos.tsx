@@ -1,6 +1,7 @@
 // src/pages/admin/views/PorQueElegirnos.tsx
 
-import { Check, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 // Imágenes de WELLNESS GYM
 import imgDecision from "../../assets/img-wellness/decision.jpg";
@@ -9,12 +10,23 @@ import imgPiscina from "../../assets/img-wellness/piscina.jpg";
 import imgSauna from "../../assets/img-wellness/sauna.jpg";
 
 export function PorQueElegirnos() {
+  const carouselRef = useRef<HTMLDivElement>(null);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [maxIndex, setMaxIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
   const gymInfo = {
     name: "WELLNESS GYM",
     address:
       "Calle Carlos Davis, entre Calle Belzu y Calle José Pol, Cochabamba - Bolivia",
     mapLink: "https://maps.app.goo.gl/h3RM6UtVPp2T3KSb8",
-    images: [imgDecision, imgMusculacion, imgPiscina, imgSauna],
+    images: [
+      imgDecision,
+      imgMusculacion,
+      imgPiscina,
+      imgSauna,
+    ],
   };
 
   const porQueElegirnos = [
@@ -43,6 +55,138 @@ export function PorQueElegirnos() {
       position: "object-center",
     },
   ];
+
+  // Obtener la distancia entre tarjetas
+  const getCardStep = () => {
+    const carousel = carouselRef.current;
+
+    if (!carousel || carousel.children.length === 0) {
+      return 0;
+    }
+
+    const firstCard = carousel.children[0] as HTMLElement;
+    const styles = window.getComputedStyle(carousel);
+    const gap = parseFloat(styles.columnGap) || 0;
+
+    return firstCard.offsetWidth + gap;
+  };
+
+  // Actualizar indicadores según el ancho disponible
+  useEffect(() => {
+    const carousel = carouselRef.current;
+
+    if (!carousel) return;
+
+    const updateCarousel = () => {
+      const step = getCardStep();
+
+      if (!step) return;
+
+      const maxScroll =
+        carousel.scrollWidth - carousel.clientWidth;
+
+      const newMaxIndex = Math.max(
+        0,
+        Math.round(maxScroll / step)
+      );
+
+      setMaxIndex(newMaxIndex);
+
+      setActiveIndex(
+        Math.min(
+          newMaxIndex,
+          Math.max(
+            0,
+            Math.round(carousel.scrollLeft / step)
+          )
+        )
+      );
+    };
+
+    updateCarousel();
+
+    const resizeObserver = new ResizeObserver(
+      updateCarousel
+    );
+
+    resizeObserver.observe(carousel);
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, []);
+
+  // Desplazarse a una posición determinada
+  const scrollToIndex = (index: number) => {
+    const carousel = carouselRef.current;
+
+    if (!carousel) return;
+
+    const step = getCardStep();
+
+    const targetIndex = Math.min(
+      maxIndex,
+      Math.max(0, index)
+    );
+
+    carousel.scrollTo({
+      left: targetIndex * step,
+      behavior: "smooth",
+    });
+  };
+
+  // Detectar desplazamiento manual
+  const handleScroll = () => {
+    const carousel = carouselRef.current;
+
+    if (!carousel) return;
+
+    const step = getCardStep();
+
+    if (!step) return;
+
+    const index = Math.round(
+      carousel.scrollLeft / step
+    );
+
+    setActiveIndex(
+      Math.min(maxIndex, Math.max(0, index))
+    );
+  };
+
+  // Desplazamiento automático
+  useEffect(() => {
+    if (isPaused || maxIndex === 0) return;
+
+    const interval = window.setInterval(() => {
+      const carousel = carouselRef.current;
+
+      if (!carousel) return;
+
+      const firstCard =
+        carousel.children[0] as HTMLElement;
+
+      if (!firstCard) return;
+
+      const styles = window.getComputedStyle(carousel);
+      const gap = parseFloat(styles.columnGap) || 0;
+      const step = firstCard.offsetWidth + gap;
+
+      const nextIndex =
+        activeIndex >= maxIndex
+          ? 0
+          : activeIndex + 1;
+
+      carousel.scrollTo({
+        left: nextIndex * step,
+        behavior: "smooth",
+      });
+    }, 4000);
+
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [activeIndex, maxIndex, isPaused]);
 
   return (
     <section className="py-12">
@@ -89,42 +233,88 @@ export function PorQueElegirnos() {
           </div>
         </div>
 
-        {/* Grid de características */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {porQueElegirnos.map((item, index) => (
-            <div
-              key={index}
-              className="group relative overflow-hidden rounded-lg bg-zinc-900 border border-border hover:border-primary/30 transition-all duration-300"
-            >
-              {/* Imagen con degradado independiente */}
-              <div className="relative aspect-square overflow-hidden">
-                <img
-                  src={gymInfo.images[index]}
-                  alt={item.title}
-                  className={`w-full h-full object-cover ${item.position} transition-transform duration-500 group-hover:scale-105`}
-                />
+        {/* Carrusel de características */}
+        <div
+          className="relative"
+          role="region"
+          aria-label="Instalaciones de Wellness Gym"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={() => setIsPaused(true)}
+          onTouchEnd={() => setIsPaused(false)}
+          onTouchCancel={() => setIsPaused(false)}
+          onFocusCapture={() => setIsPaused(true)}
+          onBlurCapture={(event) => {
+            if (
+              !event.currentTarget.contains(
+                event.relatedTarget
+              )
+            ) {
+              setIsPaused(false);
+            }
+          }}
+        >
+          {/* Contenedor de tarjetas sin flechas */}
+          <div
+            ref={carouselRef}
+            onScroll={handleScroll}
+            className="flex gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth items-stretch [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {porQueElegirnos.map((item, index) => (
+              <div
+                key={index}
+                className="group relative flex flex-col flex-shrink-0 snap-start w-[calc((100%-12px)/2)] sm:w-[calc((100%-32px)/3)] lg:w-[calc((100%-48px)/4)] overflow-hidden rounded-lg bg-zinc-900 border border-border hover:border-primary/30 transition-all duration-300"
+              >
+                {/* Imagen sin iconos superpuestos */}
+                <div className="relative aspect-square overflow-hidden">
+                  <img
+                    src={gymInfo.images[index]}
+                    alt={item.title}
+                    className={`w-full h-full object-cover ${item.position} transition-transform duration-500 group-hover:scale-105`}
+                  />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+                </div>
 
-                <div className="absolute top-3 right-3">
-                  <div className="w-8 h-8 rounded-full bg-primary/20 backdrop-blur-sm flex items-center justify-center">
-                    <Check className="h-4 w-4 text-primary" />
-                  </div>
+                {/* Títulos y descripciones */}
+                <div className="flex-1 p-3 sm:p-4">
+                  <h3 className="font-bold text-white mb-2 text-sm sm:text-base">
+                    {item.title}
+                  </h3>
+
+                  <p className="text-white text-xs sm:text-sm leading-relaxed">
+                    {item.description}
+                  </p>
                 </div>
               </div>
+            ))}
+          </div>
 
-              {/* Títulos y descripciones con mayor contraste */}
-              <div className="p-3 sm:p-4">
-                <h3 className="font-bold text-white mb-2 text-sm sm:text-base">
-                  {item.title}
-                </h3>
-
-                <p className="text-white text-xs sm:text-sm leading-relaxed">
-                  {item.description}
-                </p>
-              </div>
+          {/* Indicadores inferiores del carrusel */}
+          {maxIndex > 0 && (
+            <div className="flex items-center justify-center gap-2 mt-6">
+              {Array.from({
+                length: maxIndex + 1,
+              }).map((_, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  onClick={() => scrollToIndex(index)}
+                  aria-label={`Ir a posición ${index + 1}`}
+                  aria-current={
+                    activeIndex === index
+                      ? "true"
+                      : undefined
+                  }
+                  className={`h-2.5 rounded-full transition-all duration-300 ${
+                    activeIndex === index
+                      ? "w-7 bg-primary"
+                      : "w-2.5 bg-muted-foreground/40 hover:bg-primary/60"
+                  }`}
+                />
+              ))}
             </div>
-          ))}
+          )}
         </div>
       </div>
     </section>
