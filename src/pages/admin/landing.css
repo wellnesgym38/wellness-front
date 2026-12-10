@@ -1,0 +1,217 @@
+/* ============================================================
+   Landing de Wellness Gym
+   Sistema visual compartido por todas las secciones públicas
+   ============================================================ */
+
+.wl {
+  --wl-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --wl-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --wl-line: hsl(0 0% 100% / 0.08);
+  --wl-surface: hsl(0 0% 8%);
+  --wl-surface-2: hsl(0 0% 11%);
+  font-feature-settings: "ss01", "cv11";
+}
+
+.wl-display {
+  font-family: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+/* Fondo de grano sutil para dar textura a superficies oscuras */
+.wl-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- Encabezado de sección ---------- */
+.wl-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: hsl(var(--primary));
+}
+.wl-eyebrow::before {
+  content: "";
+  width: 1.75rem;
+  height: 2px;
+  border-radius: 2px;
+  background: hsl(var(--primary));
+}
+
+/* ---------- Botones ---------- */
+.wl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 3rem;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition:
+    transform 160ms var(--wl-ease-out),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.wl-btn:active {
+  transform: scale(0.97);
+}
+.wl-btn:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 3px;
+}
+.wl-btn-primary {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  box-shadow: 0 10px 30px -10px hsl(var(--primary) / 0.7);
+}
+.wl-btn-ghost {
+  border: 1px solid hsl(0 0% 100% / 0.18);
+  color: hsl(var(--foreground));
+  background: hsl(0 0% 100% / 0.04);
+  backdrop-filter: blur(8px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wl-btn-primary:hover {
+    background: hsl(353 74% 52%);
+    box-shadow: 0 14px 36px -10px hsl(var(--primary) / 0.85);
+  }
+  .wl-btn-ghost:hover {
+    border-color: hsl(0 0% 100% / 0.35);
+    background: hsl(0 0% 100% / 0.08);
+  }
+}
+
+/* ---------- Navegación ---------- */
+.wl-nav-link {
+  position: relative;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+  transition: color 200ms ease, background-color 200ms ease;
+}
+.wl-nav-link[data-active="true"] {
+  color: hsl(var(--foreground));
+  background: hsl(0 0% 100% / 0.07);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wl-nav-link:hover {
+    color: hsl(var(--foreground));
+  }
+}
+
+.wl-header {
+  transition:
+    background-color 250ms ease,
+    border-color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+/* Menú móvil: entra desde arriba con opacidad */
+.wl-mobile-menu {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 220ms var(--wl-ease-out),
+    transform 220ms var(--wl-ease-out);
+}
+@starting-style {
+  .wl-mobile-menu {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* ---------- Aparición al hacer scroll ---------- */
+.wl-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 600ms var(--wl-ease-out),
+    transform 600ms var(--wl-ease-out);
+}
+.wl-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Entrada del hero, escalonada */
+@keyframes wl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.wl-rise {
+  animation: wl-rise 700ms var(--wl-ease-out) both;
+}
+
+/* ---------- Tarjetas ---------- */
+.wl-card {
+  background: linear-gradient(180deg, hsl(0 0% 100% / 0.04), hsl(0 0% 100% / 0.015));
+  border: 1px solid var(--wl-line);
+  border-radius: 1.25rem;
+}
+
+.wl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: hsl(0 0% 88%);
+  background: hsl(0 0% 100% / 0.06);
+  border: 1px solid hsl(0 0% 100% / 0.1);
+  backdrop-filter: blur(8px);
+}
+
+/* Galería de instalaciones */
+.wl-tile img {
+  transition: transform 700ms var(--wl-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wl-tile:hover img {
+    transform: scale(1.04);
+  }
+}
+
+.wl-scroll-hide {
+  scrollbar-width: none;
+}
+.wl-scroll-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-reveal {
+    transform: none;
+    transition: opacity 300ms ease;
+  }
+  .wl-rise {
+    animation: none;
+  }
+  .wl-tile img,
+  .wl-btn {
+    transition: none;
+  }
+  .wl-mobile-menu {
+    transform: none;
+  }
+}

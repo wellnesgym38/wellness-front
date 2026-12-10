@@ -282,35 +282,21 @@ export function Tienda() {
   // RENDER
   // ============================================
   return (
-    <section className="py-8 sm:py-12 bg-gradient-to-b from-secondary to-background relative overflow-hidden">
-      {/* Fondo decorativo */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 -left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 -right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-      </div>
+    <section className="py-20 sm:py-28 relative overflow-hidden bg-[hsl(0_0%_6%)] border-y border-white/[0.06]">
 
       <div className="container mx-auto px-3 sm:px-4 relative z-10">
         {/* ============ HEADER ============ */}
-        <div className="text-center mb-8 sm:mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 mb-4">
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
-            <span className="text-primary text-xs font-semibold tracking-wide">
-              EQUIPAMIENTO PREMIUM
-            </span>
-          </div>
-
-          <div className="flex items-center justify-center gap-3 mb-3">
-            <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 border border-primary/20">
-              <ShoppingBag className="h-7 w-7 text-primary" />
-            </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground tracking-tight">
-              WELLNESS GYM{" "}
-              <span className="bg-gradient-to-r from-primary via-primary/90 to-primary bg-clip-text text-transparent">
-                STORE
+        <div className="mb-10 flex flex-col gap-4 sm:mb-12 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="wl-eyebrow">Equipamiento premium</p>
+            <h2 className="wl-display mt-4 flex items-center gap-3 text-5xl font-extrabold text-foreground sm:text-6xl md:text-7xl">
+              <span>
+                Wellness Gym <span className="text-primary">Store</span>
               </span>
-            </h1>
+              <ShoppingBag className="hidden h-10 w-10 text-primary/80 sm:block" />
+            </h2>
           </div>
-          <p className="text-muted-foreground text-sm sm:text-base max-w-2xl mx-auto">
+          <p className="max-w-sm text-sm text-muted-foreground sm:text-base md:text-right">
             Equípate con lo mejor para tu entrenamiento
           </p>
         </div>

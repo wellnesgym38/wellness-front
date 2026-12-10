@@ -266,13 +266,7 @@ export function UneteAhora() {
   }, [formData.ci, formData.celular]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-secondary to-black flex items-center justify-center relative overflow-hidden">
-      {/* Fondo decorativo */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 -left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 -right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-      </div>
-
+    <div className="relative w-full">
       <AnimatePresence>
         {showError && error && (
           <motion.div
@@ -301,30 +295,16 @@ export function UneteAhora() {
       </AnimatePresence>
 
       {/* Contenedor principal */}
-      <div className="container mx-auto px-4 w-full max-w-md relative z-10 py-6">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-6"
-        >
-          <div className="relative inline-block">
-            <div className="absolute inset-0 blur-2xl opacity-50 bg-gradient-to-r from-primary/40 via-primary/40 to-primary/40 -z-10 scale-110" />
-
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-              className="relative text-3xl sm:text-4xl font-black tracking-tight"
-            >
-              <span className="relative inline-block bg-gradient-to-r from-primary via-primary/90 to-primary bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(196,30,50,0.5)]">
-                WELLNESS GYM
-              </span>
-            </motion.h1>
-
-            <div className="h-0.5 mt-2 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_10px_rgba(196,30,50,0.6)]" />
-          </div>
-        </motion.div>
+      <div className="relative z-10 mx-auto w-full max-w-md lg:mr-0">
+        <div className="mb-3 flex items-center justify-between px-1">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/60">
+            Consulta tu plan
+          </p>
+          <span className="flex items-center gap-1.5 text-[11px] text-white/50">
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            WELLNESS GYM
+          </span>
+        </div>
 
         <AnimatePresence mode="wait">
           {/* PASO 1: BÚSQUEDA */}
@@ -334,9 +314,9 @@ export function UneteAhora() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
             >
-              <Card className="bg-card/80 border-border backdrop-blur-sm shadow-2xl shadow-black/50 overflow-hidden">
+              <Card className="bg-[hsl(0_0%_7%/0.78)] border-white/10 backdrop-blur-xl shadow-[0_30px_80px_-30px_rgba(0,0,0,0.95)] rounded-[1.4rem] overflow-hidden">
                 <div className="h-0.5 bg-gradient-to-r from-primary via-primary/80 to-primary" />
                 <CardContent className="p-5 sm:p-6">
                   <div className="space-y-5">
@@ -357,10 +337,13 @@ export function UneteAhora() {
                     <div className="space-y-3">
                       <div className="relative">
                         <Input
+                          id="consulta-carnet"
+                          inputMode="text"
+                          autoComplete="off"
                           placeholder="Ej: 12345678"
                           value={ciBusqueda}
                           onChange={(e) => setCiBusqueda(e.target.value)}
-                          className="bg-input border-border pl-11 pr-20 h-13 text-base rounded-lg focus:border-primary focus:ring-primary/20 transition-all"
+                          className="bg-input border-border pl-11 pr-20 h-12 text-base rounded-lg focus:border-primary focus:ring-primary/20 transition-all"
                           onKeyDown={(e) =>
                             e.key === "Enter" && buscarUsuario()
                           }
@@ -381,7 +364,7 @@ export function UneteAhora() {
                       <Button
                         onClick={buscarUsuario}
                         disabled={!ciBusqueda.trim() || buscando}
-                        className="w-full gym-gradient text-primary-foreground font-bold h-13 text-base rounded-lg hover:shadow-[0_0_25px_rgba(196,30,50,0.3)] transition-all duration-300"
+                        className="w-full gym-gradient text-primary-foreground font-bold h-12 text-base rounded-lg hover:shadow-[0_0_25px_rgba(196,30,50,0.3)] transition-all duration-300"
                       >
                         {buscando ? (
                           <>
@@ -457,9 +440,9 @@ export function UneteAhora() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
             >
-              <Card className="bg-card/80 border-border backdrop-blur-sm shadow-2xl shadow-black/50 overflow-hidden">
+              <Card className="bg-[hsl(0_0%_7%/0.78)] border-white/10 backdrop-blur-xl shadow-[0_30px_80px_-30px_rgba(0,0,0,0.95)] rounded-[1.4rem] overflow-hidden">
                 <div className="h-0.5 bg-gradient-to-r from-primary via-primary/80 to-primary" />
                 <CardContent className="p-5 sm:p-6">
                   <div className="space-y-5">
@@ -622,7 +605,7 @@ export function UneteAhora() {
                         !!ciError ||
                         !!phoneError
                       }
-                      className="w-full gym-gradient text-primary-foreground font-bold h-13 text-base rounded-lg hover:shadow-[0_0_25px_rgba(196,30,50,0.3)] transition-all duration-300"
+                      className="w-full gym-gradient text-primary-foreground font-bold h-12 text-base rounded-lg hover:shadow-[0_0_25px_rgba(196,30,50,0.3)] transition-all duration-300"
                     >
                       {registrando ? (
                         <>
@@ -650,9 +633,9 @@ export function UneteAhora() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
             >
-              <Card className="bg-card/80 border-border backdrop-blur-sm shadow-2xl shadow-black/50 overflow-hidden">
+              <Card className="bg-[hsl(0_0%_7%/0.78)] border-white/10 backdrop-blur-xl shadow-[0_30px_80px_-30px_rgba(0,0,0,0.95)] rounded-[1.4rem] overflow-hidden">
                 <div className="h-0.5 bg-gradient-to-r from-primary via-primary/80 to-primary" />
                 <CardContent className="p-5 sm:p-6">
                   <div className="space-y-4">

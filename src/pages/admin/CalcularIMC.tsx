@@ -382,40 +382,26 @@ export function CalcularIMC() {
   // RENDER PRINCIPAL
   // ============================================
   return (
-    <section className="py-8 sm:py-16 bg-gradient-to-br from-secondary via-background to-black relative overflow-hidden">
-      {/* Fondo decorativo */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 -left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 -right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-      </div>
+    <section className="py-20 sm:py-28 relative overflow-hidden">
 
       <div className="container mx-auto px-3 sm:px-4 relative z-10">
         <div className="max-w-6xl mx-auto">
           {/* ============ HEADER ============ */}
-          <div className="text-center mb-8 sm:mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 mb-4">
-              <Calculator className="h-3.5 w-3.5 text-primary" />
-              <span className="text-primary text-[10px] sm:text-xs font-semibold tracking-wide">
-                HERRAMIENTA DE SALUD
-              </span>
+          <div className="mb-10 flex flex-col gap-4 sm:mb-12 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="wl-eyebrow">Herramienta de salud</p>
+              <h2 className="wl-display mt-4 text-5xl font-extrabold text-foreground sm:text-6xl md:text-7xl">
+                ¿Sabes cuál es tu <span className="text-primary">IMC</span>?
+              </h2>
             </div>
-
-            <h2 className="text-2xl sm:text-4xl md:text-5xl font-black mb-3 text-foreground tracking-tight">
-              ¿Sabes cuál es tu{" "}
-              <span className="bg-gradient-to-r from-primary via-primary/90 to-primary bg-clip-text text-transparent">
-                IMC
-              </span>
-              ?
-            </h2>
-            <p className="text-muted-foreground text-sm sm:text-base max-w-2xl mx-auto">
+            <p className="max-w-sm text-sm text-muted-foreground sm:text-base md:text-right">
               Calcula tu Índice de Masa Corporal para conocer tu estado de
               salud y recibir recomendaciones personalizadas
             </p>
           </div>
 
           {/* ============ CARD PRINCIPAL ============ */}
-          <Card className="bg-card/80 border-border backdrop-blur-sm shadow-2xl shadow-black/50 overflow-hidden">
-            <div className="h-1 bg-gradient-to-r from-primary via-primary/80 to-primary" />
+          <Card className="bg-[linear-gradient(180deg,hsl(0_0%_10%),hsl(0_0%_7%))] border-white/[0.08] rounded-[1.5rem] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] overflow-hidden">
             <CardContent className="p-4 sm:p-6 md:p-8">
               {/* ============ VISTA DESKTOP ============ */}
               <div className="hidden md:grid md:grid-cols-1 lg:grid-cols-2 gap-8">

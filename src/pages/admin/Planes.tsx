@@ -231,35 +231,21 @@ export function Planes() {
   // RENDER
   // ============================================
   return (
-    <section className="py-8 sm:py-12 bg-gradient-to-b from-secondary to-background relative overflow-hidden">
-      {/* Fondo decorativo */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 -left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 -right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-      </div>
+    <section className="py-20 sm:py-28 relative overflow-hidden">
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="mb-8 sm:mb-12">
           {/* Header */}
-          <div className="text-center mb-8 sm:mb-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 mb-4">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span className="text-primary text-xs font-semibold tracking-wide">
-                MEMBRESÍAS DISPONIBLES
-              </span>
+          <div className="mb-10 flex flex-col gap-4 sm:mb-12 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="wl-eyebrow">Membresías disponibles</p>
+              <h2 className="wl-display mt-4 text-5xl font-extrabold text-foreground sm:text-6xl md:text-7xl">
+                Nuestros <span className="text-primary">planes</span>
+              </h2>
             </div>
-
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black mb-3 text-foreground tracking-tight">
-              Nuestros{" "}
-              <span className="bg-gradient-to-r from-primary via-primary/90 to-primary bg-clip-text text-transparent">
-                Planes
-              </span>
-            </h1>
-            <p className="text-muted-foreground text-sm sm:text-base max-w-2xl mx-auto">
+            <p className="max-w-sm text-sm text-muted-foreground sm:text-base md:text-right">
               {planes.length}{" "}
-              {planes.length === 1
-                ? "plan disponible"
-                : "planes disponibles"}{" "}
+              {planes.length === 1 ? "plan disponible" : "planes disponibles"}{" "}
               para ti.{" "}
               {isMobile
                 ? "Desliza para explorar."
@@ -458,10 +444,10 @@ function PlanCard({
   return (
     <Card
       className={cn(
-        "relative overflow-hidden border transition-all duration-300 w-[280px] sm:w-[320px] flex-shrink-0 hover:shadow-xl group flex flex-col bg-card/80 backdrop-blur-sm snap-center",
+        "relative overflow-hidden border transition-[transform,box-shadow,border-color] duration-300 ease-out w-[280px] sm:w-[320px] flex-shrink-0 hover:shadow-[0_24px_60px_-30px_hsl(353_74%_47%/0.6)] group flex flex-col rounded-[1.25rem] bg-[linear-gradient(180deg,hsl(0_0%_11%),hsl(0_0%_7%))] snap-center",
         colorClasses.border,
         hoveredCard === plan.id.toString()
-          ? "scale-[1.02] " + colorClasses.glow
+          ? "-translate-y-1 border-primary/50 " + colorClasses.glow
           : "hover:border-border"
       )}
       onMouseEnter={() => setHoveredCard(plan.id.toString())}
@@ -499,7 +485,7 @@ function PlanCard({
       <CardContent className="space-y-4 relative z-10 flex-1 flex flex-col px-5 pb-5">
         {/* Precio + Duración */}
         <div className="text-center py-3 rounded-xl bg-input/30 border border-border/50">
-          <div className="text-3xl sm:text-4xl font-black text-primary mb-1 leading-none">
+          <div className="wl-display text-5xl sm:text-6xl font-extrabold text-primary mb-1 leading-none tabular-nums">
             Bs. {plan.precio.toFixed(2)}
           </div>
           <div className="text-muted-foreground text-xs flex items-center justify-center gap-1.5 mt-1.5">
