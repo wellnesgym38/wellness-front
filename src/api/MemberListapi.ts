@@ -436,13 +436,14 @@ export const updateServiceDates = async (
   serviceName: string,
   startDate: string,
   expirationDate: string,
+  motivo: string,
 ): Promise<{ message: string }> => {
   try {
     const token = getToken();
 
     const response = await axios.put<{ message: string }>(
       `${API_URL}/members/${memberId}/service-dates`,
-      { serviceName, startDate, expirationDate },
+      { serviceName, startDate, expirationDate, motivo },
       {
         headers: {
           "Content-Type": "application/json",

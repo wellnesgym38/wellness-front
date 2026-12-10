@@ -101,8 +101,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
       if (token && storedUserData) {
         try {
-          const { isValid, user: verifiedUser } = await verifyToken(token);
-          if (isValid && verifiedUser) {
+          const { isValid, user: verifiedUser, rechazada } =
+            await verifyToken(token);
+          if (isValid && verifiedUser?.rol !== storedUserData.rol) {
+            // El rol guardado en el navegador no es el real: volver a entrar
+            apiLogout();
+          } else if (isValid || !rechazada) {
             // Preferimos el userData del sessionStorage porque contiene
             // la sucursal elegida (si es admin), mientras que el verify
             // solo devuelve los datos del token.

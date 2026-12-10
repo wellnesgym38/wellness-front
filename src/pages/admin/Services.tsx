@@ -1,3 +1,4 @@
+import { SucursalFiltro, sucursalActiva } from "@/components/SucursalFiltro";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -85,7 +86,13 @@ interface ServiceFormDataLocal extends Omit<ServiceFormData, "tipoDuracion"> {
 }
 
 export function Services() {
-  const [services, setServices] = useState<Service[]>([]);
+  const [todosServicios, setServices] = useState<Service[]>([]);
+  const [filtroSucursal, setFiltroSucursal] = useState<string>(sucursalActiva);
+  const services = todosServicios.filter(
+    (s) =>
+      filtroSucursal === "all" ||
+      s.sucursales.map(String).includes(filtroSucursal)
+  );
   const [sucursales, setSucursales] = useState<Sucursal[]>([]);
   const [serviceTypes, setServiceTypes] = useState<ServiceType[]>([]);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -1247,6 +1254,7 @@ export function Services() {
             <Dumbbell className="h-5 w-5" />
             Servicios ({services.length})
           </CardTitle>
+          <SucursalFiltro value={filtroSucursal} onChange={setFiltroSucursal} />
         </CardHeader>
         <CardContent>
           {/* ===== VISTA MÓVIL: CARDS ===== */}

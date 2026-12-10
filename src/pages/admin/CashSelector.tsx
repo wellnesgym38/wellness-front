@@ -1,5 +1,6 @@
+import { sucursalActiva } from "@/components/SucursalFiltro";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
@@ -31,6 +32,8 @@ export function CashSelector() {
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const elegirOtra = searchParams.get("elegir") === "1";
 
   // Abre la vista de la caja (los nombres van codificados por si tienen espacios o "&")
   const goToCashBox = (branch: Branch, cashBox: CashBox) => {
@@ -39,7 +42,10 @@ export function CashSelector() {
       sucursalNombre: branch.nombre,
       caja: cashBox.nombre,
     });
-    navigate(`/admin/cash/${cashBox.idCaja}?${params.toString()}`);
+    // replace: "atrás" no debe volver al selector, que reenviaría a la caja
+    navigate(`/admin/cash/${cashBox.idCaja}?${params.toString()}`, {
+      replace: !elegirOtra,
+    });
   };
 
   useEffect(() => {
@@ -48,6 +54,14 @@ export function CashSelector() {
         setIsLoading(true);
         const branchesData = await getBranches();
         setBranches(branchesData);
+        // Con la sucursal activa ya elegida no hace falta volver a pedirla,
+        // salvo que se llegue desde "Cambiar caja"
+        if (!elegirOtra) {
+          const activa = branchesData.find(
+            (b) => b.idSucursal.toString() === sucursalActiva()
+          );
+          if (activa) setSelectedBranch(activa);
+        }
       } catch (error) {
         console.error("Error loading branches:", error);
       } finally {
@@ -59,6 +73,7 @@ export function CashSelector() {
   }, []);
 
   useEffect(() => {
+    let cancelado = false;
     const loadCashBoxes = async () => {
       if (!selectedBranch) {
         setCashBoxes([]);
@@ -69,6 +84,7 @@ export function CashSelector() {
       try {
         setIsLoadingCashBoxes(true);
         const cashBoxesData = await getCashBoxesByBranch(selectedBranch.idSucursal);
+        if (cancelado) return; // se eligió otra sucursal mientras cargaba
 
         // Si la sucursal tiene una sola caja, se entra directamente a ella
         if (cashBoxesData.length === 1) {
@@ -88,6 +104,10 @@ export function CashSelector() {
     };
 
     loadCashBoxes();
+    return () => {
+      cancelado = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedBranch]);
 
   const handleBranchSelect = (branch: Branch) => {

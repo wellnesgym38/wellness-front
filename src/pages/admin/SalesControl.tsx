@@ -1,4 +1,5 @@
 // src/pages/admin/SalesControl.tsx
+import { sucursalActiva } from "@/components/SucursalFiltro";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
   Card,
@@ -438,13 +439,8 @@ export function SalesControl() {
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
 
-  const [selectedSucursal, setSelectedSucursal] = useState<string>(() => {
-    const storedUser = getStoredUserData();
-    if (storedUser && storedUser.rol !== "admin" && storedUser.idsucursal) {
-      return storedUser.idsucursal.toString();
-    }
-    return "all";
-  });
+  const [selectedSucursal, setSelectedSucursal] =
+    useState<string>(sucursalActiva);
 
   const [selectedUsuario, setSelectedUsuario] = useState<string>("all");
   const [selectedMetodoPago, setSelectedMetodoPago] = useState<string>("all");
@@ -672,7 +668,7 @@ export function SalesControl() {
     ) {
       setSelectedSucursal(storedUser.idsucursal.toString());
     } else {
-      setSelectedSucursal("all");
+      setSelectedSucursal(sucursalActiva());
     }
     setSelectedUsuario("all");
     setSelectedMetodoPago("all");

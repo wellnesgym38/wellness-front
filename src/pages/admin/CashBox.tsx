@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { useSearchParams, useParams } from "react-router-dom";
+import { useNavigate, useSearchParams, useParams } from "react-router-dom";
 import {
   Card,
   CardContent,
@@ -245,6 +245,7 @@ type DateFilterType =
   | "all";
 
 export function CashBox() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { cashBoxId } = useParams<{ cashBoxId: string }>();
   const sucursalId = searchParams.get("sucursal") || "";
@@ -786,6 +787,15 @@ export function CashBox() {
           </div>
         </div>
         <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate("/admin/cash?elegir=1")}
+            className="h-8 md:h-9"
+          >
+            <Building2 className="h-3 w-3 md:h-4 md:w-4 mr-1 md:mr-2" />
+            <span className="text-xs md:text-sm">Cambiar caja</span>
+          </Button>
           <Button
             variant="outline"
             size="sm"

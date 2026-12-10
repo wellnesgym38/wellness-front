@@ -2,6 +2,7 @@
 // Historial de accesos: búsqueda por nombre/CI en cualquier día, con
 // paginación en el servidor. Es independiente del buscador y de la tabla
 // de "Registro de Accesos" de hoy (no cambia su comportamiento).
+import { SucursalFiltro, sucursalActiva } from "@/components/SucursalFiltro";
 import { useCallback, useEffect, useState } from "react";
 import {
   Dialog,
@@ -31,6 +32,7 @@ import {
   Search,
 } from "lucide-react";
 import * as AccessApi from "@/api/AccessApi";
+import { useUser } from "@/contexts/UserContext";
 import { AccessLog, AccessHistoryResponse } from "@/api/AccessApi";
 
 const PAGE_SIZE = 50;
@@ -80,6 +82,9 @@ export function AccessHistoryDialog({
   const [rango, setRango] = useState<RangoRapido>("hoy");
   const [desde, setDesde] = useState(() => toYMD(new Date()));
   const [hasta, setHasta] = useState(() => toYMD(new Date()));
+  const { user } = useUser();
+  const esAdmin = user?.rol === "admin";
+  const [sucursal, setSucursal] = useState<string>(sucursalActiva);
   const [page, setPage] = useState(1);
   const [data, setData] = useState<AccessHistoryResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -111,7 +116,11 @@ export function AccessHistoryDialog({
           searchTerm: busquedaAplicada,
           typeFilter,
           statusFilter,
-          branchId,
+          branchId: !esAdmin
+            ? branchId
+            : sucursal !== "all"
+              ? Number(sucursal)
+              : undefined,
           startDate: inicio,
           endDate: fin,
           page: pagina,
@@ -124,7 +133,7 @@ export function AccessHistoryDialog({
         setIsLoading(false);
       }
     },
-    [busquedaAplicada, typeFilter, statusFilter, branchId, desde, hasta]
+    [busquedaAplicada, typeFilter, statusFilter, branchId, desde, hasta, esAdmin, sucursal]
   );
 
   // Recarga al abrir o al cambiar filtros (vuelve a la página 1)
@@ -212,6 +221,9 @@ export function AccessHistoryDialog({
           )}
 
           <div className="flex flex-wrap gap-3">
+            {esAdmin && (
+              <SucursalFiltro value={sucursal} onChange={setSucursal} />
+            )}
             <div className="flex gap-1.5">
               {(
                 [

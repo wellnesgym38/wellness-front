@@ -1,3 +1,4 @@
+import { SucursalFiltro, sucursalActiva } from "@/components/SucursalFiltro";
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -73,6 +74,7 @@ export function EmployeeManagement() {
   const [filteredBoxes, setFilteredBoxes] = useState<Box[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [cargoFilter, setCargoFilter] = useState<string>("all");
+  const [sucursalFilter, setSucursalFilter] = useState<string>(sucursalActiva);
   const [estadoFilter, setEstadoFilter] = useState<string>("all");
   const [showFilters, setShowFilters] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -270,7 +272,13 @@ export function EmployeeManagement() {
       (estadoFilter === "active" && employee.activo) ||
       (estadoFilter === "inactive" && !employee.activo);
 
-    return matchesSearch && matchesCargo && matchesEstado;
+    // Los administradores no tienen sucursal fija: se muestran siempre
+    const matchesSucursal =
+      sucursalFilter === "all" ||
+      !employee.sucursal_id ||
+      employee.sucursal_id.toString() === sucursalFilter;
+
+    return matchesSearch && matchesCargo && matchesEstado && matchesSucursal;
   });
 
   // ============================================
@@ -1290,10 +1298,15 @@ export function EmployeeManagement() {
             </div>
 
             <div
-              className={`grid grid-cols-1 md:grid-cols-2 gap-3 ${
+              className={`grid grid-cols-1 md:grid-cols-3 gap-3 ${
                 showFilters ? "grid" : "hidden md:grid"
               }`}
             >
+              <SucursalFiltro
+                value={sucursalFilter}
+                onChange={setSucursalFilter}
+                className="w-full"
+              />
               <Select value={cargoFilter} onValueChange={setCargoFilter}>
                 <SelectTrigger>
                   <SelectValue placeholder="Filtrar por cargo" />

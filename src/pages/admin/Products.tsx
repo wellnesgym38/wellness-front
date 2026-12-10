@@ -1,3 +1,4 @@
+import { sucursalActiva } from "@/components/SucursalFiltro";
 import { useState, useEffect, useRef, useMemo, memo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -284,10 +285,11 @@ export function Products() {
 
   // Filtros
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterSucursal, setFilterSucursal] = useState<string>("");
+  const [filterSucursal, setFilterSucursal] =
+    useState<string>(sucursalActiva);
 
   const [stockFormData, setStockFormData] = useState({
-    sucursal: user?.rol === "admin" ? "" : user?.sucursal || "",
+    sucursal: user?.sucursal || "",
     cantidad: "",
   });
 
@@ -377,7 +379,7 @@ export function Products() {
 
   const clearFilters = () => {
     setSearchTerm("");
-    setFilterSucursal("");
+    setFilterSucursal(sucursalActiva());
   };
 
   // ============================================
@@ -751,7 +753,7 @@ export function Products() {
 
     setSelectedProductForAction(product);
     setStockFormData({
-      sucursal: user?.rol === "admin" ? "" : user?.sucursal || "",
+      sucursal: user?.sucursal || "",
       cantidad: "",
     });
     setIsStockDialogOpen(true);
@@ -835,7 +837,7 @@ export function Products() {
       setIsConfirmStockDialogOpen(false);
       setSelectedProductForAction(null);
       setStockFormData({
-        sucursal: user?.rol === "admin" ? "" : user?.sucursal || "",
+        sucursal: user?.sucursal || "",
         cantidad: "",
       });
     } catch (error) {

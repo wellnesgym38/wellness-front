@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { UserProvider, useUser } from "./contexts/UserContext";
 import { Suspense, useEffect, useState } from "react";
 import FaltaPago from "./pages/faltapago";
@@ -86,7 +86,8 @@ const AuthGuard = ({ children }: { children: React.ReactNode }) => {
     <>
       <SucursalSelectorDialog
         open={showSucursalSelector}
-        onOpenChange={setShowSucursalSelector}
+        // No se puede cerrar sin elegir: se cierra al guardarse la sucursal
+        onOpenChange={() => undefined}
       />
       {!showSucursalSelector && children}
     </>
@@ -133,6 +134,13 @@ const RoleBasedRedirect = () => {
   return <Navigate to="/login" replace />;
 };
 
+const SoloAdmin = () => {
+  const { user } = useUser();
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.rol !== "admin") return <Navigate to="/admin/access" replace />;
+  return <Outlet />;
+};
+
 const ProtectedAdminLayout = () => {
   return (
     <AuthGuard>
@@ -166,20 +174,22 @@ const AppRoutes = () => {
         <Route path="members" element={<MembersList />} />
         <Route path="register" element={<RegisterMember />} />
         <Route path="pending" element={<Pendientes />} />
-        <Route path="services" element={<Services />} />
         <Route path="products" element={<Products />} />
         <Route path="sell" element={<SellProducts />} />
         <Route path="sales" element={<SalesControl />} />
-        <Route path="cash" element={<CashSelector />} />
-        <Route path="cash/:cashBoxId" element={<CashBox />} />
         <Route path="transaction" element={<NewTransaction />} />
-        <Route path="reports" element={<Reports />} />
-        <Route path="reporte-servicios" element={<ReporteServicios />} />
-        <Route path="reporte-productos" element={<ReporteProductos />} />
-        <Route path="reporte-empleados" element={<ReporteEmpleados />} />
-        <Route path="employees" element={<EmployeeManagement />} />
-        <Route path="cupones" element={<Cupones />} />
         <Route path="zumba" element={<Zumba />} />
+        <Route element={<SoloAdmin />}>
+          <Route path="services" element={<Services />} />
+          <Route path="cash" element={<CashSelector />} />
+          <Route path="cash/:cashBoxId" element={<CashBox />} />
+          <Route path="reports" element={<Reports />} />
+          <Route path="reporte-servicios" element={<ReporteServicios />} />
+          <Route path="reporte-productos" element={<ReporteProductos />} />
+          <Route path="reporte-empleados" element={<ReporteEmpleados />} />
+          <Route path="employees" element={<EmployeeManagement />} />
+          <Route path="cupones" element={<Cupones />} />
+        </Route>
       </Route>
 
       <Route path="/redirect-by-role" element={<RoleBasedRedirect />} />

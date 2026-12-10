@@ -44,8 +44,8 @@ export function ChangePasswordDialog({
 
     if (!newPassword.trim()) {
       newErrors.newPassword = "La nueva contraseña es obligatoria";
-    } else if (newPassword.length < 4) {
-      newErrors.newPassword = "La contraseña debe tener al menos 4 caracteres";
+    } else if (newPassword.length < 8) {
+      newErrors.newPassword = "La contraseña debe tener al menos 8 caracteres";
     } else if (!/(?=.*[a-zA-Z])(?=.*\d)/.test(newPassword)) {
       newErrors.newPassword = "Debe contener letras y números";
     }
@@ -126,7 +126,7 @@ export function ChangePasswordDialog({
         <DialogHeader>
           <DialogTitle>Cambiar Contraseña</DialogTitle>
           <DialogDescription>
-            Ingresa tu contraseña actual y la nueva contraseña. Mínimo 4
+            Ingresa tu contraseña actual y la nueva contraseña. Mínimo 8
             caracteres con letras y números.
           </DialogDescription>
         </DialogHeader>
@@ -174,7 +174,7 @@ export function ChangePasswordDialog({
                 onChange={(e) => setNewPassword(e.target.value)}
                 onKeyDown={handleKeyDown}
                 className={errors.newPassword ? "border-destructive" : ""}
-                placeholder="Mínimo 4 caracteres con letras y números"
+                placeholder="Mínimo 8 caracteres con letras y números"
                 disabled={isLoading}
               />
               <Button

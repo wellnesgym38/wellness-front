@@ -1,3 +1,4 @@
+import { sucursalActiva } from "@/components/SucursalFiltro";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -219,7 +220,7 @@ export function ReporteProductos() {
   const [specificDate, setSpecificDate] = useState<Date>(getBoliviaDate());
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
-  const [selectedSucursal, setSelectedSucursal] = useState<string>("all");
+  const [selectedSucursal, setSelectedSucursal] = useState<string>(sucursalActiva);
   const [sucursales, setSucursales] = useState<Sucursal[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadingSucursales, setLoadingSucursales] = useState<boolean>(true);

@@ -1,6 +1,6 @@
 // src/pages/admin/SucursalSelectorDialog.tsx
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Dialog,
   DialogContent,
@@ -29,6 +29,7 @@ export function SucursalSelectorDialog({
   const [selecting, setSelecting] = useState<number | null>(null);
   const { refreshUser } = useUser(); // ✅ ya existe en el contexto corregido
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     if (!open) return;
@@ -68,8 +69,14 @@ export function SucursalSelectorDialog({
       });
 
       onOpenChange(false);
-      // 3. Redirigir al dashboard admin
-      navigate("/admin/sales", { replace: true });
+      // 3. Desde el login se va al inicio. Dentro del panel se queda en la
+      //    misma página (AdminLayout la recarga con la nueva sucursal), salvo
+      //    una caja abierta, que es de la sucursal anterior.
+      if (!location.pathname.startsWith("/admin/")) {
+        navigate("/admin/sales", { replace: true });
+      } else if (location.pathname.startsWith("/admin/cash/")) {
+        navigate("/admin/cash", { replace: true });
+      }
     } catch (error) {
       console.error("Error al seleccionar sucursal:", error);
       toast({

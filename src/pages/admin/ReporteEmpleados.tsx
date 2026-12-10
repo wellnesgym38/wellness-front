@@ -1,3 +1,4 @@
+import { sucursalActiva } from "@/components/SucursalFiltro";
 import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -118,7 +119,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 export function ReporteEmpleados() {
-  const [selectedSucursal, setSelectedSucursal] = useState<string>("all");
+  const [selectedSucursal, setSelectedSucursal] = useState<string>(sucursalActiva);
   const [sucursales, setSucursales] = useState<Sucursal[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadingSucursales, setLoadingSucursales] = useState<boolean>(true);

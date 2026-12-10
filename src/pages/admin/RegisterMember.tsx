@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +32,7 @@ import {
   Loader2,
   Pencil,
   Lock,
+  ChevronDown,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -277,6 +278,7 @@ export function RegisterMember() {
     Record<number, Record<string, SubscriptionAction>>
   >({});
 
+  const [showDiscountOptions, setShowDiscountOptions] = useState(false);
   const [discountAmount, setDiscountAmount] = useState(0);
   const [discountReason, setDiscountReason] = useState("");
   const [discountLocked, setDiscountLocked] = useState(false);
@@ -303,6 +305,7 @@ export function RegisterMember() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [showConfirmationDialog, setShowConfirmationDialog] = useState(false);
   const [cashRegisterOpen, setCashRegisterOpen] = useState(true);
+  const [cashStatusLoading, setCashStatusLoading] = useState(true);
   const [resetTrigger, setResetTrigger] = useState(0);
 
   // 🆕 Caja resuelta dinámicamente (para admin usa la sucursal elegida)
@@ -317,6 +320,9 @@ export function RegisterMember() {
   >(null);
 
   const [allServices, setAllServices] = useState<Service[]>([]);
+  const servicesRequestId = useRef(0);
+  const currentBranch = useRef(user?.idsucursal);
+  currentBranch.current = user?.idsucursal;
   const [loadingServices, setLoadingServices] = useState(true);
 
   const [pendingValidations, setPendingValidations] = useState<
@@ -425,6 +431,7 @@ export function RegisterMember() {
   );
 
   useEffect(() => {
+    const requestId = ++servicesRequestId.current;
     const loadInitialData = async () => {
       if (!user?.idsucursal) {
         setLoadingServices(false);
@@ -434,27 +441,31 @@ export function RegisterMember() {
       try {
         setLoadingServices(true);
         const services = await getServicesByBranch(user.idsucursal);
-        setAllServices(services);
+        if (servicesRequestId.current === requestId) setAllServices(services);
       } catch (error) {
+        if (servicesRequestId.current !== requestId) return;
         toast({
           title: "Error",
           description: "No se pudieron cargar los servicios",
           variant: "destructive",
         });
       } finally {
-        setLoadingServices(false);
+        if (servicesRequestId.current === requestId) setLoadingServices(false);
       }
     };
     loadInitialData();
+    return () => { servicesRequestId.current++; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.idsucursal]);
 
   // 🆕 Carga de caja: resuelve la caja del admin por sucursal
   useEffect(() => {
     const loadCashRegister = async () => {
+      setCashStatusLoading(true);
       if (!user?.idusuario || !user?.idsucursal) {
         setResolvedCajaId(null);
         setCashRegisterOpen(false);
+        setCashStatusLoading(false);
         return;
       }
 
@@ -475,6 +486,8 @@ export function RegisterMember() {
         console.error("Error al cargar estado de caja:", error);
         setResolvedCajaId(null);
         setCashRegisterOpen(false);
+      } finally {
+        setCashStatusLoading(false);
       }
     };
     loadCashRegister();
@@ -1364,6 +1377,7 @@ export function RegisterMember() {
   // RESET
   // ============================================
   const resetForm = () => {
+    setShowDiscountOptions(false);
     setSelectedPerson(null);
     setFamilyMembers([]);
     setSelectedServices([]);
@@ -1557,6 +1571,15 @@ export function RegisterMember() {
 
         resetForm();
         setShowConfirmationDialog(false);
+        // Actualizar el orden de ventas para la siguiente atención sin bloquear la pantalla.
+        if (sucursalId && currentBranch.current === sucursalId) {
+          const requestId = ++servicesRequestId.current;
+          getServicesByBranch(sucursalId).then((services) => {
+            if (servicesRequestId.current === requestId && currentBranch.current === sucursalId) setAllServices(services);
+          }).catch((error) => {
+            console.error("No se pudo actualizar el orden de servicios:", error);
+          });
+        }
       } else {
         toast({
           title: "❌ Error en la inscripción",
@@ -1660,6 +1683,8 @@ export function RegisterMember() {
   };
 
   const submitDisabled = isSubmitDisabled();
+  const discountNeedsReason = discountAmount > 0 && !discountReason.trim();
+  const discountOptionsVisible = showDiscountOptions || discountNeedsReason;
 
   // ============================================
   // Render fechas por persona
@@ -1672,7 +1697,7 @@ export function RegisterMember() {
       const info = personDates.ALL;
       if (!info) return null;
       return (
-        <div className="mt-3 pl-6 border-l-2 border-primary/30">
+        <div className="mt-2 border-t border-border pt-2">
           <Label className="text-sm font-semibold text-foreground">
             Servicio sin personas requeridas
           </Label>
@@ -1693,7 +1718,7 @@ export function RegisterMember() {
     const personsToShow = allPersons.slice(0, requiredPersons);
 
     return (
-      <div className="mt-3 space-y-3 pl-6 border-l-2 border-primary/30">
+      <div className="mt-2 space-y-2 border-t border-border pt-2">
         <Label className="text-sm font-semibold text-foreground">
           Fechas por persona:
         </Label>
@@ -1714,7 +1739,7 @@ export function RegisterMember() {
               )}
             >
               <div className="flex-1 min-w-0">
-                <div className="font-medium text-sm text-primary truncate flex items-center gap-1">
+                <div className="font-medium text-xs text-foreground break-words flex items-center gap-1">
                   {person.nombres} {person.apellidos}
                   {locked && <Lock size={12} className="text-orange-500" />}
                 </div>
@@ -1772,16 +1797,47 @@ export function RegisterMember() {
   // RENDER
   // ============================================
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-primary">
-            Inscribir Nuevo Miembro
+    <div className="wellness-register-shell w-full min-w-0 space-y-3">
+      <style>{`
+        .wellness-register-shell { container: wellness-register / inline-size; }
+        .wellness-register-workspace {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          align-items: stretch;
+          --wellness-panel-height: clamp(340px, calc(100dvh - 290px), 720px);
+        }
+        .wellness-register-clients { min-width: 0; position: relative; z-index: 20; }
+        .wellness-register-services { min-width: 0; min-height: 0; }
+        .wellness-register-payment { min-width: 0; border-top-width: 1px; border-radius: 0 0 0.75rem 0.75rem; }
+        @container wellness-register (min-width: 760px) {
+          .wellness-register-workspace {
+            grid-template-columns: minmax(0, 1fr) minmax(300px, 34%);
+            height: var(--wellness-panel-height);
+            grid-template-rows: minmax(0, 1fr);
+          }
+          .wellness-register-services { overflow: hidden; }
+          .wellness-register-payment { border-top: 0; border-left-width: 1px; border-radius: 0 0.75rem 0.75rem 0; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; }
+        }
+        @container wellness-register (min-width: 1200px) {
+          .wellness-register-workspace {
+            grid-template-columns: minmax(0, 1fr) minmax(330px, 32%);
+          }
+        }
+      `}</style>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
+            Nueva inscripción
           </h1>
-          <p className="text-muted-foreground">
-            Registra un nuevo cliente en el gimnasio WELLNESS GYM
-          </p>
+
         </div>
+        <span className={cn(
+          "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium",
+          cashStatusLoading ? "border-border text-muted-foreground" : cashRegisterOpen ? "border-green-600/30 text-green-600 bg-green-600/10" : "border-destructive/40 text-destructive bg-destructive/10"
+        )}>
+          {cashStatusLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : cashRegisterOpen ? <CheckCircle className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
+          {cashStatusLoading ? "Consultando caja" : cashRegisterOpen ? "Caja abierta" : "Caja cerrada"}
+        </span>
       </div>
 
       {!cashRegisterOpen && (
@@ -1794,8 +1850,7 @@ export function RegisterMember() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="flex flex-col gap-6 h-full min-h-0">
+      <div className="wellness-register-clients rounded-xl border border-border bg-card">
           <ClientSelection
             onClientSelect={handleClientRemove}
             selectedPerson={selectedPerson}
@@ -1810,8 +1865,13 @@ export function RegisterMember() {
             )}
             onEnrollFingerprint={handleEnrollFingerprint}
           />
+      </div>
+
+      <div className="wellness-register-workspace rounded-xl border border-border bg-card">
+        <div className="wellness-register-services">
           <ServiceSelection
             services={allServices}
+            resetTrigger={resetTrigger}
             selectedServices={selectedServices}
             serviceDates={serviceDates}
             onServiceSelect={handleServiceSelect}
@@ -1830,17 +1890,20 @@ export function RegisterMember() {
           />
         </div>
 
-        <div className="flex flex-col">
-          <Card className="border-border bg-card shadow-lg">
-            <CardHeader className="pb-3 border-b border-border">
-              <CardTitle className="text-lg flex items-center gap-2 text-foreground">
-                <CreditCard className="h-5 w-5" />
-                Resumen de Pago
+        <div className="wellness-register-payment border-border bg-muted/10">
+          <Card className="border-0 bg-transparent shadow-none rounded-none">
+            <CardHeader className="px-4 pt-4 pb-2">
+              <CardTitle className="text-base font-semibold flex items-center gap-2 text-foreground">
+                <CreditCard className="h-4 w-4 text-primary" />
+                Cobro
               </CardTitle>
             </CardHeader>
-            <CardContent className="pt-4 space-y-4">
+            <CardContent className="px-4 pb-4 pt-1 space-y-3">
+              {selectedServices.length === 0 && (
+                <p className="text-xs text-muted-foreground">Selecciona un servicio para comenzar.</p>
+              )}
               {selectedServices.length > 0 && (
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Label className="font-semibold text-foreground">
                     Servicios seleccionados:
                   </Label>
@@ -1856,9 +1919,9 @@ export function RegisterMember() {
                       return (
                         <div
                           key={service.idServicio}
-                          className="flex justify-between text-sm py-1 border-b border-border last:border-0"
+                          className="flex justify-between gap-2 text-xs py-1.5 border-b border-border last:border-0"
                         >
-                          <span className="text-foreground">
+                          <span className="min-w-0 break-words text-foreground">
                             {service.nombre}{" "}
                             {personasCubiertas > 1 && (
                               <span className="text-xs text-muted-foreground">
@@ -1871,7 +1934,7 @@ export function RegisterMember() {
                               </span>
                             )}
                           </span>
-                          <span className="font-medium text-primary">
+                          <span className="shrink-0 whitespace-nowrap font-medium tabular-nums text-foreground">
                             Bs. {service.precio.toFixed(2)}
                           </span>
                         </div>
@@ -1881,117 +1944,7 @@ export function RegisterMember() {
                 </div>
               )}
 
-              <Separator className="bg-border" />
-
-              <div className="space-y-2">
-                <Label className="flex items-center gap-2 text-foreground">
-                  <Ticket className="h-4 w-4" />
-                  Cupón de descuento
-                </Label>
-
-                {appliedCoupon ? (
-                  <div className="flex items-center justify-between p-3 border rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle className="h-4 w-4 text-green-600" />
-                      <div>
-                        <p className="font-medium text-sm font-mono">
-                          {appliedCoupon.codigo}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {appliedCoupon.tipo === "porcentaje"
-                            ? `${appliedCoupon.valor}% de descuento`
-                            : `Bs. ${appliedCoupon.valor} de descuento`}
-                        </p>
-                      </div>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={handleRemoveCoupon}
-                      className="h-8 w-8 p-0"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    <div className="flex gap-2">
-                      <Input
-                        placeholder="Ingresa código de cupón"
-                        value={couponCode}
-                        onChange={(e) => {
-                          setCouponCode(e.target.value.toUpperCase());
-                          setCouponError("");
-                        }}
-                        onKeyDown={(e) =>
-                          e.key === "Enter" && handleApplyCoupon()
-                        }
-                        disabled={!cashRegisterOpen || isValidatingCoupon}
-                        className="flex-1 font-mono"
-                      />
-                      <Button
-                        type="button"
-                        onClick={handleApplyCoupon}
-                        disabled={
-                          !couponCode.trim() ||
-                          !cashRegisterOpen ||
-                          isValidatingCoupon
-                        }
-                        className="bg-primary text-black hover:bg-primary/90"
-                      >
-                        {isValidatingCoupon ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          "Aplicar"
-                        )}
-                      </Button>
-                    </div>
-                    {couponError && (
-                      <p className="text-xs text-destructive">{couponError}</p>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {!appliedCoupon && (
-                <div className="space-y-2">
-                  <Label className="text-foreground">
-                    Descuento adicional (Bs.)
-                  </Label>
-                  <Input
-                    type="number"
-                    min="0"
-                    max={subtotal}
-                    value={discountAmount || ""}
-                    onChange={(e) =>
-                      handleManualDiscount(parseFloat(e.target.value) || 0)
-                    }
-                    disabled={!cashRegisterOpen}
-                    placeholder="0"
-                  />
-                  {discountAmount > 0 && (
-                    <Textarea
-                      value={discountReason}
-                      onChange={(e) => setDiscountReason(e.target.value)}
-                      placeholder="Motivo del descuento *"
-                      rows={2}
-                      className={
-                        !discountReason.trim() ? "border-destructive" : ""
-                      }
-                    />
-                  )}
-                </div>
-              )}
-
-              {appliedCoupon && (
-                <div className="text-xs text-muted-foreground">
-                  Motivo: {discountReason}
-                </div>
-              )}
-
-              <Separator className="bg-border" />
-
-              <div className="space-y-2">
+              <div className="border-y border-border py-3 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Subtotal:</span>
                   <span className="text-foreground">
@@ -2004,34 +1957,219 @@ export function RegisterMember() {
                     <span>- Bs. {discountAmount.toFixed(2)}</span>
                   </div>
                 )}
-                <Separator className="my-2 bg-border" />
-                <div className="flex justify-between text-lg font-bold">
-                  <span className="text-foreground">Total:</span>
-                  <span className="text-primary">Bs. {total.toFixed(2)}</span>
+                <Separator className="my-1 bg-border" />
+                <div className="flex flex-wrap justify-between items-baseline gap-x-2">
+                  <span className="text-sm font-medium text-foreground">{pagoPlazos ? "Total del servicio" : "Total a pagar"}</span>
+                  <span className="text-2xl font-bold tabular-nums tracking-tight text-primary">Bs. {total.toFixed(2)}</span>
                 </div>
               </div>
 
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    id="pagoPlazos"
-                    checked={pagoPlazos}
-                    onChange={(e) => setPagoPlazos(e.target.checked)}
+              <div className="border-b border-border pb-1">
+                <button
+                  type="button"
+                  aria-expanded={discountOptionsVisible}
+                  aria-controls="wellness-register-discounts"
+                  onClick={() => setShowDiscountOptions((prev) => !prev)}
+                  disabled={discountNeedsReason}
+                  className="flex w-full items-center justify-between gap-2 px-0 py-2 text-left text-sm font-medium text-foreground hover:bg-muted/30 rounded-lg disabled:cursor-default"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Ticket className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <span>Descuentos y cupones</span>
+                  </span>
+                  <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", discountOptionsVisible && "rotate-180")} />
+                </button>
+                {!discountOptionsVisible && appliedCoupon && (
+                  <p className="px-3 pb-2 text-xs text-muted-foreground break-words">Cupón: {appliedCoupon.codigo}</p>
+                )}
+                {!discountOptionsVisible && couponError && (
+                  <p className="px-3 pb-2 text-xs text-destructive">{couponError}</p>
+                )}
+                <div id="wellness-register-discounts" hidden={!discountOptionsVisible}>
+                  <div className="border-t border-border py-3 space-y-3">
+                    <div className="space-y-2">
+                      <Label className="flex items-center gap-2 text-foreground">
+                        <Ticket className="h-4 w-4" />
+                        Cupón de descuento
+                      </Label>
+
+                      {appliedCoupon ? (
+                        <div className="flex items-center justify-between gap-2 p-2 border rounded-lg">
+                          <div className="flex items-center gap-2">
+                            <CheckCircle className="h-4 w-4 text-green-600" />
+                            <div>
+                              <p className="font-medium text-sm font-mono">
+                                {appliedCoupon.codigo}
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                {appliedCoupon.tipo === "porcentaje"
+                                  ? `${appliedCoupon.valor}% de descuento`
+                                  : `Bs. ${appliedCoupon.valor} de descuento`}
+                              </p>
+                            </div>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={handleRemoveCoupon}
+                            className="h-8 w-8 p-0"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <div className="flex gap-2">
+                            <Input
+                              placeholder="Ingresa código de cupón"
+                              value={couponCode}
+                              onChange={(e) => {
+                                setCouponCode(e.target.value.toUpperCase());
+                                setCouponError("");
+                              }}
+                              onKeyDown={(e) =>
+                                e.key === "Enter" && handleApplyCoupon()
+                              }
+                              disabled={!cashRegisterOpen || isValidatingCoupon}
+                              className="min-w-0 flex-1 font-mono"
+                            />
+                            <Button
+                              type="button"
+                              onClick={handleApplyCoupon}
+                              disabled={
+                                !couponCode.trim() ||
+                                !cashRegisterOpen ||
+                                isValidatingCoupon
+                              }
+                              className="bg-primary text-black hover:bg-primary/90"
+                            >
+                              {isValidatingCoupon ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                "Aplicar"
+                              )}
+                            </Button>
+                          </div>
+                          {couponError && (
+                            <p className="text-xs text-destructive">{couponError}</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {!appliedCoupon && (
+                      <div className="space-y-2">
+                        <Label className="text-foreground">
+                          Descuento adicional (Bs.)
+                        </Label>
+                        <Input
+                          type="number"
+                          min="0"
+                          max={subtotal}
+                          value={discountAmount || ""}
+                          onChange={(e) =>
+                            handleManualDiscount(parseFloat(e.target.value) || 0)
+                          }
+                          disabled={!cashRegisterOpen}
+                          placeholder="0"
+                        />
+                        {discountAmount > 0 && (
+                          <Textarea
+                            value={discountReason}
+                            onChange={(e) => setDiscountReason(e.target.value)}
+                            aria-label="Motivo del descuento obligatorio"
+                            placeholder="Motivo del descuento *"
+                            rows={2}
+                            className={
+                              !discountReason.trim() ? "border-destructive" : ""
+                            }
+                          />
+                        )}
+                      </div>
+                    )}
+
+                    {appliedCoupon && (
+                      <div className="text-xs text-muted-foreground">
+                        Motivo: {discountReason}
+                      </div>
+                    )}
+
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-foreground">Método de Pago</Label>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button
+                    type="button"
+                    variant={paymentMethod === "efectivo" ? "default" : "outline"}
+                    onClick={() => setPaymentMethod("efectivo")}
+                    className={`flex flex-col gap-1 h-12 min-w-0 px-1 py-1.5 ${
+                      paymentMethod === "efectivo"
+                        ? "bg-primary text-black hover:bg-primary/90"
+                        : "border-border text-foreground hover:bg-muted"
+                    }`}
                     disabled={!cashRegisterOpen}
-                    className="h-4 w-4 rounded border-border bg-input accent-primary"
-                  />
-                  <Label
-                    htmlFor="pagoPlazos"
-                    className="flex items-center gap-2 cursor-pointer text-foreground"
                   >
-                    <CalendarIcon size={16} />
-                    Pago en Plazos
-                  </Label>
+                    <Banknote size={18} />
+                    <span className="text-xs">Efectivo</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={paymentMethod === "qr" ? "default" : "outline"}
+                    onClick={() => setPaymentMethod("qr")}
+                    className={`flex flex-col gap-1 h-12 min-w-0 px-1 py-1.5 ${
+                      paymentMethod === "qr"
+                        ? "bg-primary text-black hover:bg-primary/90"
+                        : "border-border text-foreground hover:bg-muted"
+                    }`}
+                    disabled={!cashRegisterOpen}
+                  >
+                    <QrCode size={18} />
+                    <span className="text-xs">QR</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={paymentMethod === "mixto" ? "default" : "outline"}
+                    onClick={() => setPaymentMethod("mixto")}
+                    className={`flex flex-col gap-1 h-12 min-w-0 px-1 py-1.5 ${
+                      paymentMethod === "mixto"
+                        ? "bg-primary text-black hover:bg-primary/90"
+                        : "border-border text-foreground hover:bg-muted"
+                    }`}
+                    disabled={!cashRegisterOpen}
+                  >
+                    <CreditCard size={18} />
+                    <span className="text-xs">Mixto</span>
+                  </Button>
                 </div>
 
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="pagoPlazos" className={cn("flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 transition-colors", pagoPlazos ? "border-primary/50 bg-primary/10" : "border-border bg-background/30", !cashRegisterOpen ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-primary/50")}>
+                  <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+                    <CalendarIcon size={16} className="text-primary shrink-0" />
+                    Pago en plazos
+                  </span>
+                  <span className="relative inline-flex shrink-0 items-center">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      id="pagoPlazos"
+                      checked={pagoPlazos}
+                      onChange={(e) => setPagoPlazos(e.target.checked)}
+                      disabled={!cashRegisterOpen}
+                      className="peer sr-only"
+                    />
+                    <span aria-hidden="true" className="h-6 w-11 rounded-full border border-border bg-muted transition-colors peer-checked:bg-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background" />
+                    <span aria-hidden="true" className="pointer-events-none absolute left-1 h-4 w-4 rounded-full bg-muted-foreground transition-transform peer-checked:translate-x-5 peer-checked:bg-black" />
+                  </span>
+                </label>
+
                 {pagoPlazos && (
-                  <div className="bg-muted/30 p-3 rounded-md space-y-3 border border-border">
+                  <div className="bg-muted/30 p-2 rounded-md space-y-2 border border-border">
                     <div>
                       <Label className="text-sm text-foreground">
                         Monto Entregado (Bs.)
@@ -2063,55 +2201,8 @@ export function RegisterMember() {
                 )}
               </div>
 
-              <div className="space-y-3">
-                <Label className="text-foreground">Método de Pago</Label>
-                <div className="grid grid-cols-3 gap-2">
-                  <Button
-                    type="button"
-                    variant={paymentMethod === "efectivo" ? "default" : "outline"}
-                    onClick={() => setPaymentMethod("efectivo")}
-                    className={`flex flex-col gap-1 h-auto py-2 ${
-                      paymentMethod === "efectivo"
-                        ? "bg-primary text-black hover:bg-primary/90"
-                        : "border-border text-foreground hover:bg-muted"
-                    }`}
-                    disabled={!cashRegisterOpen}
-                  >
-                    <Banknote size={18} />
-                    <span className="text-xs">Efectivo</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={paymentMethod === "qr" ? "default" : "outline"}
-                    onClick={() => setPaymentMethod("qr")}
-                    className={`flex flex-col gap-1 h-auto py-2 ${
-                      paymentMethod === "qr"
-                        ? "bg-primary text-black hover:bg-primary/90"
-                        : "border-border text-foreground hover:bg-muted"
-                    }`}
-                    disabled={!cashRegisterOpen}
-                  >
-                    <QrCode size={18} />
-                    <span className="text-xs">QR</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={paymentMethod === "mixto" ? "default" : "outline"}
-                    onClick={() => setPaymentMethod("mixto")}
-                    className={`flex flex-col gap-1 h-auto py-2 ${
-                      paymentMethod === "mixto"
-                        ? "bg-primary text-black hover:bg-primary/90"
-                        : "border-border text-foreground hover:bg-muted"
-                    }`}
-                    disabled={!cashRegisterOpen}
-                  >
-                    <CreditCard size={18} />
-                    <span className="text-xs">Mixto</span>
-                  </Button>
-                </div>
-
                 {paymentMethod === "mixto" && (
-                  <div className="grid grid-cols-2 gap-3 pt-2">
+                  <div className="grid grid-cols-2 gap-2 pt-1">
                     <div>
                       <Label className="text-sm text-foreground">
                         Efectivo
@@ -2146,7 +2237,6 @@ export function RegisterMember() {
                     </div>
                   </div>
                 )}
-              </div>
 
               {hasServiceWithoutPersons && totalPersonsSelected === 0 && (
                 <div className="bg-muted/40 border border-muted rounded-md p-2 text-xs text-muted-foreground flex items-start gap-2">
@@ -2165,7 +2255,7 @@ export function RegisterMember() {
                 <DialogTrigger asChild>
                   <Button
                     type="button"
-                    className="w-full bg-primary text-black hover:bg-primary/90 mt-4"
+                    className="w-full h-auto min-h-[44px] whitespace-normal bg-primary text-black hover:bg-primary/90 font-semibold"
                     disabled={submitDisabled}
                   >
                     {isProcessing ? (
@@ -2176,7 +2266,7 @@ export function RegisterMember() {
                     ) : (
                       <>
                         <UserPlus size={16} className="mr-2" />
-                        Inscribir Cliente - Bs.{" "}
+                        Inscribir · Bs.{" "}
                         {(pagoPlazos ? montoEntregado : total).toFixed(2)}
                       </>
                     )}
@@ -2258,7 +2348,7 @@ export function RegisterMember() {
                 </DialogContent>
               </Dialog>
 
-              <div className="text-center text-xs text-muted-foreground pt-2 border-t border-border">
+              <div className="text-center text-[11px] leading-relaxed text-muted-foreground pt-2 border-t border-border">
                 <p>
                   Los pagos adelantados no son reembolsables. Al inscribir
                   aceptas nuestras políticas.

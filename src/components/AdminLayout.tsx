@@ -1,5 +1,5 @@
 // src/components/AdminLayout.tsx
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import {
   Users,
@@ -70,7 +70,7 @@ const mainSidebarItems: SidebarItem[] = [
     roles: ["admin"],
   },
   {
-    title: "Servicios",
+    title: "Servicio",
     icon: Dumbbell,
     path: "/admin/services",
     roles: ["admin"],
@@ -399,6 +399,7 @@ export function AdminLayout() {
   const { message: fingerprintMessage, isUnavailable, reconnect } =
     useFingerprintIdentify({
       enabled: !isMobile && !fingerprintPaused,
+      sucursalId: user?.idsucursal,
       onVerified: async (ci: string) => {
         if (!canUseFingerprint) return;
         if (fingerprintPausedRef.current) return;
@@ -897,7 +898,10 @@ export function AdminLayout() {
         >
           <div className="pt-4 md:pt-6">
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
-              <Outlet />
+              {/* key: al cambiar de sucursal la vista empieza de cero */}
+              <Fragment key={user?.idsucursal ?? "sin-sucursal"}>
+                <Outlet />
+              </Fragment>
             </div>
           </div>
         </main>

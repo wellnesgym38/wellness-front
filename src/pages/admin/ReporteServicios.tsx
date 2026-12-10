@@ -1,3 +1,4 @@
+import { sucursalActiva } from "@/components/SucursalFiltro";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -332,7 +333,7 @@ export function ReporteServicios() {
   const [specificDate, setSpecificDate] = useState<Date>(getBoliviaDate());
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
-  const [selectedSucursal, setSelectedSucursal] = useState<string>("all");
+  const [selectedSucursal, setSelectedSucursal] = useState<string>(sucursalActiva);
   const [sucursales, setSucursales] = useState<Sucursal[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadingSucursales, setLoadingSucursales] = useState<boolean>(true);
@@ -365,7 +366,7 @@ export function ReporteServicios() {
     return getBoliviaDateString();
   });
   const [selectedServicioInscripciones, setSelectedServicioInscripciones] = useState<string>("all");
-  const [selectedSucursalInscripciones, setSelectedSucursalInscripciones] = useState<string>("all");
+  const [selectedSucursalInscripciones, setSelectedSucursalInscripciones] = useState<string>(sucursalActiva);
 
   // ✅ NUEVO: Movimientos de fechas de inscripción
   const [movimientosFechas, setMovimientosFechas] = useState<MovimientoFechaInscripcion[]>([]);
@@ -377,7 +378,7 @@ export function ReporteServicios() {
     return getBoliviaDateString();
   });
   const [selectedServicioMovFechas, setSelectedServicioMovFechas] = useState<string>("all");
-  const [selectedSucursalMovFechas, setSelectedSucursalMovFechas] = useState<string>("all");
+  const [selectedSucursalMovFechas, setSelectedSucursalMovFechas] = useState<string>(sucursalActiva);
 
   const { user } = useUser();
   const { toast } = useToast();
@@ -983,12 +984,13 @@ export function ReporteServicios() {
                   <th className="text-left p-3 font-medium">Sucursal</th>
                   <th className="text-left p-3 font-medium">Inicio (antes → después)</th>
                   <th className="text-left p-3 font-medium">Vencimiento (antes → después)</th>
+                  <th className="text-left p-3 font-medium">Motivo</th>
                 </tr>
               </thead>
               <tbody>
                 {movimientosFechas.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center p-8 text-muted-foreground">
+                    <td colSpan={8} className="text-center p-8 text-muted-foreground">
                       No hay movimientos de fechas en el rango seleccionado
                     </td>
                   </tr>
@@ -1028,6 +1030,13 @@ export function ReporteServicios() {
                             {mov.fechaVencimientoNueva || "—"}
                           </span>
                         </div>
+                      </td>
+                      <td className="p-3 min-w-[200px] max-w-[320px] whitespace-pre-wrap break-words">
+                        {mov.motivo ? (
+                          mov.motivo
+                        ) : (
+                          <span className="text-muted-foreground italic">Sin motivo (cambio anterior)</span>
+                        )}
                       </td>
                     </tr>
                   ))

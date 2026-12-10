@@ -1,3 +1,4 @@
+import { SucursalFiltro, sucursalActiva } from "@/components/SucursalFiltro";
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -65,7 +66,8 @@ export function Reports() {
   const [error, setError] = useState<string | null>(null);
 
   const [tendenciasData, setTendenciasData] = useState<TendenciaReporte[]>([]);
-  const [resumenSucursales, setResumenSucursales] = useState<ResumenSucursal[]>([]);
+  const [filtroSucursal, setFiltroSucursal] = useState<string>(sucursalActiva);
+  const [resumenTodas, setResumenSucursales] = useState<ResumenSucursal[]>([]);
   const [desglosePagos, setDesglosePagos] = useState<Record<string, DesglosePagos>>({});
   const [objetivos, setObjetivos] = useState<ObjetivoMensual[]>([]);
   const [ventasReales, setVentasReales] = useState<VentaRealMensual[]>([]);
@@ -84,6 +86,11 @@ export function Reports() {
   const carruselRef = useRef<HTMLDivElement>(null);
   const { user } = useUser();
   const { toast } = useToast();
+
+  const resumenSucursales = resumenTodas.filter(
+    (s) =>
+      filtroSucursal === "all" || String(s.sucursalId) === filtroSucursal
+  );
 
   // ============================================
   // CARGA INICIAL
@@ -126,7 +133,10 @@ export function Reports() {
         ventasData,
         objetivosData,
       ] = await Promise.all([
-        getReportes(filtros),
+        getReportes({
+          ...filtros,
+          sucursalId: filtroSucursal !== "all" ? filtroSucursal : undefined,
+        }),
         getResumenPorSucursal(filtros),
         getDesglosePagos(filtros),
         getVentasRealesPorMes(),
@@ -148,9 +158,13 @@ export function Reports() {
 
   useEffect(() => {
     cargarSucursales();
-    cargarReportes();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    cargarReportes();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtroSucursal]);
 
   // ============================================
   // OBJETIVOS
@@ -296,6 +310,7 @@ export function Reports() {
             Tendencias y evolución de ventas
           </p>
         </div>
+        <SucursalFiltro value={filtroSucursal} onChange={setFiltroSucursal} />
       </div>
 
       {/* Tarjetas de resumen por sucursal */}
@@ -346,7 +361,9 @@ export function Reports() {
         <Card className="bg-gradient-to-r from-primary/10 to-primary/5 hover:shadow-lg transition-shadow">
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center justify-between">
-              <span>Total General</span>
+              <span>
+                {filtroSucursal === "all" ? "Total General" : "Total Sucursal"}
+              </span>
               <TrendingUp className="h-5 w-5 text-primary" />
             </CardTitle>
           </CardHeader>
@@ -362,7 +379,7 @@ export function Reports() {
       </div>
 
       {/* Diferencias en caja QR (apertura/cierre) */}
-      <DiferenciasQrCard />
+      <DiferenciasQrCard sucursalId={filtroSucursal} />
 
       {/* Modal de Detalle de Sucursal */}
       <Dialog open={!!detalleSucursal} onOpenChange={() => setDetalleSucursal(null)}>

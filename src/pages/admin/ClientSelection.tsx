@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import {
   Dialog,
   DialogContent,
@@ -27,6 +26,8 @@ import {
   searchPeople,
   hasFingerprint,
   createPersonQuick,
+  PossibleDuplicateError,
+  type PossibleDuplicate,
   type Person,
 } from "../../api/RegisterMemberApi";
 
@@ -74,6 +75,7 @@ export default function ClientSelection({
   const [ciError, setCiError] = useState("");
   const [phoneError, setPhoneError] = useState("");
   const [isCreating, setIsCreating] = useState(false);
+  const [possibleDuplicates, setPossibleDuplicates] = useState<PossibleDuplicate[]>([]);
 
   const [fingerprintStatus, setFingerprintStatus] = useState<
     Record<number, boolean>
@@ -307,7 +309,7 @@ export default function ClientSelection({
     }
   };
 
-  const handleCreateNewClient = async () => {
+  const handleCreateNewClient = async (confirmarDuplicadosIds?: number[]) => {
     if (
       !newClient.nombres ||
       !newClient.apellidos ||
@@ -351,6 +353,7 @@ export default function ClientSelection({
         ci: newClient.ci,
         telefono: newClient.telefono,
         fechaNacimiento: null,
+        confirmarDuplicadosIds,
       });
 
       const personaId = result.persona.id;
@@ -380,6 +383,7 @@ export default function ClientSelection({
       }
 
       setIsNewClientDialogOpen(false);
+      setPossibleDuplicates([]);
       setNewClient({ nombres: "", apellidos: "", ci: "", telefono: "" });
 
       if (registerFingerprint && onEnrollFingerprint) {
@@ -391,11 +395,51 @@ export default function ClientSelection({
         }, 400);
       }
     } catch (error: any) {
+      if (error instanceof PossibleDuplicateError) {
+        setPossibleDuplicates(error.duplicados);
+        return;
+      }
       toast({
         title: "❌ Error al crear cliente",
         description: error.message || "No se pudo crear el cliente",
         variant: "destructive",
       });
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const selectExistingDuplicate = async (candidate: PossibleDuplicate) => {
+    if (isCreating) return;
+    const person: Person = {
+      personaId: candidate.id,
+      _key: `db-${candidate.id}`,
+      isNew: false,
+      nombres: candidate.nombres,
+      apellidos: candidate.apellidos,
+      ci: candidate.ci,
+      telefono: candidate.telefono || "",
+      fechaNacimiento: candidate.fecha_nacimiento || undefined,
+    };
+    if (allSelectedClients.some((m) => m._key === person._key || m.ci === person.ci)) {
+      toast({ title: "Cliente ya agregado", description: "Esta persona ya está en el plan." });
+      return;
+    }
+    if (requiredPersonsCount > 0 && totalSelected >= requiredPersonsCount) {
+      toast({ title: "Límite alcanzado", description: "El plan ya tiene todas las personas requeridas." });
+      return;
+    }
+    setIsCreating(true);
+    try {
+      // Mantener el flujo original de selección de un cliente existente y su huella.
+      const fingerprint = onEnrollFingerprint ? await hasFingerprint(candidate.id) : null;
+      addPersonToPlan(person);
+      setIsNewClientDialogOpen(false);
+      setPossibleDuplicates([]);
+      setNewClient({ nombres: "", apellidos: "", ci: "", telefono: "" });
+      if (fingerprint && !fingerprint.hasFingerprint && onEnrollFingerprint) {
+        setTimeout(() => onEnrollFingerprint(candidate.id, `${person.nombres} ${person.apellidos}`), 400);
+      }
     } finally {
       setIsCreating(false);
     }
@@ -411,40 +455,44 @@ export default function ClientSelection({
       return;
     }
     setRegisterFingerprint(true);
+    setPossibleDuplicates([]);
     setIsNewClientDialogOpen(true);
   };
 
   return (
-    <Card className="border-border bg-gradient-to-br from-card to-card/95 shadow-xl rounded-2xl overflow-visible">
-      <CardHeader className="pb-3 border-b border-border bg-gradient-to-r from-primary/5 to-transparent">
-        <CardTitle className="text-lg flex items-center gap-2 text-foreground">
-          <div className="p-1.5 rounded-lg bg-primary/10">
-            <Users className="h-5 w-5 text-primary" />
-          </div>
-          <span>Clientes del Plan</span>
-          {requiredPersonsCount > 0 && (
-            <span className="text-sm font-normal text-muted-foreground ml-2">
-              ({totalSelected}/{requiredPersonsCount})
-            </span>
-          )}
+    <Card className="border-0 bg-transparent shadow-none rounded-none overflow-visible">
+      <style>{`
+        .wellness-client-body { container: wellness-client / inline-size; }
+        .wellness-client-layout { display: grid; gap: 10px; }
+        @container wellness-client (min-width: 580px) {
+          .wellness-client-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 16px; }
+          .wellness-client-selected { border-left: 1px solid hsl(var(--border)); padding-left: 16px; }
+        }
+        @container wellness-client (min-width: 1050px) {
+          .wellness-client-layout { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); gap: 20px; }
+        }
+      `}</style>
+      <CardHeader className="px-4 pt-3 pb-1">
+        <CardTitle className="text-base font-semibold flex items-center gap-2 text-foreground">
+          <Users className="h-4 w-4 text-primary" />
+          <span>Cliente / grupo</span>
+          <span className="ml-auto text-xs font-normal text-muted-foreground tabular-nums">
+            {totalSelected}{requiredPersonsCount > 0 ? `/${requiredPersonsCount}` : ""} {totalSelected === 1 ? "persona" : "personas"}
+          </span>
         </CardTitle>
       </CardHeader>
-
-      <CardContent className="pt-5 space-y-5 overflow-y-auto flex-1 min-h-0 custom-scrollbar">
-        <div className="space-y-2 relative" ref={searchRef}>
-          <div className="flex items-center justify-between">
-            <Label className="text-foreground font-semibold">
-              Buscar Cliente Existente
-            </Label>
-          </div>
-          <div className="relative flex gap-2">
-            <div className="relative flex-1">
+      <CardContent className="wellness-client-body px-4 pb-3 pt-1 overflow-visible min-w-0">
+        <div className="wellness-client-layout">
+        <div className="relative min-w-0" ref={searchRef}>
+          <div className="flex flex-wrap gap-2">
+            <div className="relative flex-1 min-w-[130px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Buscar por nombre, apellido o CI..."
+                placeholder="Buscar nombre, apellido o CI"
+                aria-label="Buscar cliente existente"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 pr-10 bg-input border-border text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/50 transition-all"
+                className="h-10 pl-9 pr-8 bg-input border-border text-sm text-foreground placeholder:text-muted-foreground"
                 onFocus={() =>
                   searchTerm.length > 2 && setShowSearchResults(true)
                 }
@@ -454,6 +502,7 @@ export default function ClientSelection({
                   type="button"
                   className="absolute right-3 top-1/2 -translate-y-1/2"
                   onClick={() => setSearchTerm("")}
+                  aria-label="Limpiar búsqueda"
                 >
                   <X className="h-4 w-4 text-muted-foreground hover:text-foreground transition-colors" />
                 </button>
@@ -462,15 +511,16 @@ export default function ClientSelection({
             <button
               type="button"
               onClick={openNewClientDialog}
-              className="h-10 w-10 rounded-full bg-gradient-to-r from-primary to-primary/80 text-black hover:from-primary/90 hover:to-primary/70 shadow-md transition-all duration-200 flex items-center justify-center cursor-pointer flex-shrink-0"
+              className="h-10 px-3 rounded-md border border-primary/50 text-primary hover:bg-primary/10 transition-colors flex items-center justify-center gap-1.5 text-sm font-medium cursor-pointer shrink-0"
               title="Nuevo cliente"
             >
-              <Plus size={18} />
+              <Plus size={16} />
+              Nuevo
             </button>
           </div>
 
           {showSearchResults && (
-            <div className="absolute z-[9999] w-full mt-2 bg-card border border-border rounded-xl shadow-lg overflow-hidden">
+            <div className="absolute z-50 w-full mt-1 bg-card border border-border rounded-lg shadow-lg overflow-hidden">
               {isSearching ? (
                 <div className="p-4 text-center text-sm text-muted-foreground">
                   <div className="animate-pulse">Buscando...</div>
@@ -499,7 +549,7 @@ export default function ClientSelection({
                     return (
                       <div
                         key={person._key}
-                        className={`p-3 transition-all duration-150 flex justify-between items-center group ${
+                        className={`p-2 transition-colors duration-150 flex justify-between items-center group ${
                           isAlreadySelected
                             ? "opacity-50 bg-muted/20 cursor-not-allowed"
                             : isLimitReached
@@ -509,10 +559,10 @@ export default function ClientSelection({
                         onClick={() => handleRowClick(person)}
                       >
                         <div className="flex-1 min-w-0">
-                          <div className="font-medium text-foreground group-hover:text-primary transition-colors truncate">
+                          <div className="text-sm font-medium text-foreground group-hover:text-primary transition-colors break-words">
                             {person.nombres} {person.apellidos}
                           </div>
-                          <div className="text-sm text-muted-foreground">
+                          <div className="text-xs text-muted-foreground break-words">
                             CI: {person.ci} • Tel: {person.telefono}
                           </div>
 
@@ -589,32 +639,23 @@ export default function ClientSelection({
           )}
         </div>
 
-        <div className="space-y-3">
-          <Label className="text-foreground font-semibold flex items-center gap-2">
-            <CheckCircle className="h-4 w-4 text-primary" />
-            Clientes seleccionados
-            {requiredPersonsCount > 0 && (
-              <span className="text-sm font-normal text-muted-foreground">
-                ({totalSelected}/{requiredPersonsCount})
-              </span>
-            )}
-          </Label>
-          <div className="space-y-2 h-[120px] overflow-y-auto pr-1 custom-scrollbar border border-dashed border-border rounded-lg p-2 bg-muted/5">
+        <div className="wellness-client-selected min-w-0">
+          <div className="space-y-1">
             {allSelectedClients.length > 0 ? (
               allSelectedClients.map((client, index) => {
                 const isMainClient = selectedPerson?._key === client._key;
                 return (
                   <div
                     key={client._key}
-                    className={`flex justify-between items-center p-3 rounded-xl border transition-all duration-200 ${
+                    className={`flex justify-between gap-2 items-center px-2 py-1.5 rounded-md transition-colors ${
                       isMainClient
-                        ? "bg-gradient-to-r from-primary/10 to-primary/5 border-primary/30"
-                        : "bg-muted/10 border-border hover:border-primary/30"
+                        ? "bg-primary/5"
+                        : "bg-muted/10"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 flex-1 items-start gap-2">
                       <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                        className={`mt-0.5 shrink-0 w-5 h-5 rounded-md flex items-center justify-center text-xs font-semibold ${
                           isMainClient
                             ? "bg-primary text-black"
                             : "bg-muted-foreground/20 text-muted-foreground"
@@ -622,19 +663,20 @@ export default function ClientSelection({
                       >
                         {index + 1}
                       </div>
-                      <div>
-                        <div className="font-medium text-foreground">
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-foreground break-words">
                           {client.nombres} {client.apellidos}
                         </div>
-                        <div className="text-sm text-muted-foreground">
-                          CI: {client.ci} • Tel: {client.telefono}
+                        <div className="text-xs text-muted-foreground break-words">
+                          {isMainClient ? "Titular" : "Familiar"} · CI: {client.ci} · Tel: {client.telefono}
                         </div>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleRemoveClient(client, isMainClient)}
-                      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all duration-200 rounded-full h-8 w-8 flex items-center justify-center cursor-pointer"
+                      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors rounded-md h-7 w-7 shrink-0 flex items-center justify-center cursor-pointer"
+                      aria-label={`Quitar a ${client.nombres} ${client.apellidos}`}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -642,14 +684,13 @@ export default function ClientSelection({
                 );
               })
             ) : (
-              <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
-                No hay clientes seleccionados
+              <div className="flex items-center gap-2 min-h-10 text-sm text-muted-foreground">
+                <User className="h-4 w-4 shrink-0" /> Sin cliente seleccionado
               </div>
             )}
           </div>
         </div>
-
-        <Separator className="bg-border" />
+        </div>
       </CardContent>
 
       <style>{`
@@ -671,25 +712,53 @@ export default function ClientSelection({
 
       <Dialog
         open={isNewClientDialogOpen}
-        onOpenChange={setIsNewClientDialogOpen}
+        onOpenChange={(open) => {
+          if (isCreating) return;
+          setIsNewClientDialogOpen(open);
+          if (!open) setPossibleDuplicates([]);
+        }}
       >
-        <DialogContent className="sm:max-w-[500px] bg-card border-border rounded-2xl shadow-2xl">
+        <DialogContent className="sm:max-w-[560px] bg-card border-border rounded-xl shadow-lg max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-              {!selectedPerson
+            <DialogTitle className="text-lg font-semibold text-foreground">
+              {possibleDuplicates.length > 0 ? "Posible duplicado" : !selectedPerson
                 ? "Registrar Nuevo Cliente"
                 : "Agregar Nuevo Cliente"}
             </DialogTitle>
             <DialogDescription asChild>
               <p className="text-sm text-muted-foreground mt-1">
-                {!selectedPerson
+                {possibleDuplicates.length > 0 ? "Revisa las coincidencias antes de crear un cliente." : !selectedPerson
                   ? "Complete los datos del cliente que será el titular del plan"
                   : "Complete los datos del nuevo cliente para agregarlo al plan"}
               </p>
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-5 py-4">
-            <div className="grid grid-cols-2 gap-4">
+          {possibleDuplicates.length > 0 ? (
+            <div className="space-y-3">
+              <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+                <div className="flex gap-2 items-start font-semibold text-amber-500"><AlertTriangle size={16} className="shrink-0 mt-0.5" /> Se encontraron {possibleDuplicates.length} coincidencias</div>
+                <p className="mt-1 text-foreground">Datos ingresados: {newClient.nombres} {newClient.apellidos}</p>
+                <p className="text-xs text-muted-foreground">CI: {newClient.ci} · Tel: {newClient.telefono}</p>
+                {possibleDuplicates.some((p) => p.ciExacto) && <p className="mt-2 text-sm text-destructive">El CI ya está registrado. Selecciona el cliente existente o corrige el CI; no se puede crear otro cliente con el mismo CI.</p>}
+              </div>
+              <div className="max-h-[40dvh] overflow-y-auto space-y-2 pr-1">
+                {possibleDuplicates.map((candidate) => (
+                  <div key={candidate.id} className="border border-border rounded-lg p-3 space-y-2">
+                    <div className="font-semibold text-sm text-foreground break-words">{candidate.nombres} {candidate.apellidos}</div>
+                    <div className="text-xs text-muted-foreground">CI: {candidate.ci} · Tel: {candidate.telefono || "Sin teléfono"}</div>
+                    <div className="flex flex-wrap gap-1">{candidate.motivos.map((motivo) => <span key={motivo} className="text-xs rounded bg-amber-500/10 text-amber-500 px-1.5 py-0.5">{motivo}</span>)}</div>
+                    <Button type="button" variant="outline" size="sm" className="w-full border-primary/40 text-primary" disabled={isCreating} onClick={() => selectExistingDuplicate(candidate)}>Usar cliente existente</Button>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button type="button" variant="outline" disabled={isCreating} onClick={() => setPossibleDuplicates([])}>Corregir datos</Button>
+                {!possibleDuplicates.some((p) => p.ciExacto) && <Button type="button" disabled={isCreating} className="bg-primary text-black hover:bg-primary/90" onClick={() => handleCreateNewClient(possibleDuplicates.map((p) => p.id))}>{isCreating ? "Comprobando..." : "Es otra persona, crear nuevo"}</Button>}
+              </div>
+            </div>
+          ) : (
+          <div className="space-y-3 py-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label className="text-foreground">
                   Nombres <span className="text-red-500">*</span>
@@ -699,7 +768,7 @@ export default function ClientSelection({
                   onChange={(e) =>
                     setNewClient({ ...newClient, nombres: e.target.value })
                   }
-                  className="bg-input border-border text-foreground focus:ring-2 focus:ring-primary/50 transition-all rounded-xl"
+                  className="bg-input border-border text-foreground rounded-md"
                   placeholder="Ej: Juan"
                   disabled={isCreating}
                 />
@@ -713,13 +782,13 @@ export default function ClientSelection({
                   onChange={(e) =>
                     setNewClient({ ...newClient, apellidos: e.target.value })
                   }
-                  className="bg-input border-border text-foreground focus:ring-2 focus:ring-primary/50 transition-all rounded-xl"
+                  className="bg-input border-border text-foreground rounded-md"
                   placeholder="Ej: Pérez"
                   disabled={isCreating}
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label className="text-foreground">
                   Cédula de Identidad <span className="text-red-500">*</span>
@@ -730,7 +799,7 @@ export default function ClientSelection({
                     setNewClient({ ...newClient, ci: e.target.value });
                     validateCI(e.target.value);
                   }}
-                  className="bg-input border-border text-foreground focus:ring-2 focus:ring-primary/50 transition-all rounded-xl"
+                  className="bg-input border-border text-foreground rounded-md"
                   placeholder="Ej: 12345678"
                   disabled={isCreating}
                 />
@@ -747,7 +816,7 @@ export default function ClientSelection({
                     validatePhone(e.target.value);
                   }}
                   maxLength={8}
-                  className="bg-input border-border text-foreground focus:ring-2 focus:ring-primary/50 transition-all rounded-xl"
+                  className="bg-input border-border text-foreground rounded-md"
                   placeholder="Ej: 71234567"
                   disabled={isCreating}
                 />
@@ -792,9 +861,9 @@ export default function ClientSelection({
                 Cancelar
               </Button>
               <Button
-                onClick={handleCreateNewClient}
+                onClick={() => handleCreateNewClient()}
                 disabled={isCreating}
-                className="bg-gradient-to-r from-primary to-primary/80 text-black hover:from-primary/90 hover:to-primary/70 rounded-xl shadow-md transition-all duration-200 px-6"
+                className="bg-primary text-black hover:bg-primary/90 rounded-md px-4"
               >
                 {isCreating ? (
                   <>
@@ -810,6 +879,7 @@ export default function ClientSelection({
               </Button>
             </div>
           </div>
+          )}
         </DialogContent>
       </Dialog>
     </Card>

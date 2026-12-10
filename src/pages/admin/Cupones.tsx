@@ -1,3 +1,4 @@
+import { SucursalFiltro, sucursalActiva } from "@/components/SucursalFiltro";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -94,7 +95,8 @@ interface CuponFormDataLocal extends Omit<CuponFormData, "tipo"> {
 
 export function Cupones() {
   const [loading, setLoading] = useState<boolean>(true);
-  const [cupones, setCupones] = useState<Cupon[]>([]);
+  const [todosCupones, setCupones] = useState<Cupon[]>([]);
+  const [filtroSucursal, setFiltroSucursal] = useState<string>(sucursalActiva);
   const [sucursales, setSucursales] = useState<Sucursal[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editandoCupon, setEditandoCupon] = useState<Cupon | null>(null);
@@ -372,6 +374,13 @@ export function Cupones() {
       .join(", ");
   };
 
+  // Un cupón sin sucursales aplica en todas
+  const cupones = todosCupones.filter(
+    (c) =>
+      filtroSucursal === "all" ||
+      c.sucursalesIds.length === 0 ||
+      c.sucursalesIds.map(String).includes(filtroSucursal)
+  );
   const cuponesActivos = cupones.filter((c) => c.activo);
   const cuponesInactivos = cupones.filter((c) => !c.activo);
   const totalUsos = cupones.reduce((sum, c) => sum + c.usosActuales, 0);
@@ -398,6 +407,7 @@ export function Cupones() {
             Crea y gestiona cupones de descuento para servicios y productos
           </p>
         </div>
+        <SucursalFiltro value={filtroSucursal} onChange={setFiltroSucursal} />
       </div>
 
       {/* Tarjetas de resumen */}

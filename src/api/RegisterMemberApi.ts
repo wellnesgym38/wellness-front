@@ -411,24 +411,6 @@ export const getPagosPendientes = async (
   }
 };
 
-export const updatePagoPendiente = async (
-  pagoId: number,
-  montoPagado: number
-): Promise<{ success: boolean; message: string }> => {
-  try {
-    const response = await api.put(
-      `/inscription/pagos-pendientes/${pagoId}`,
-      { montoPagado }
-    );
-    return response.data;
-  } catch (error: any) {
-    console.error("Error updating pending payment:", error);
-    throw new Error(
-      error.response?.data?.message || "No se pudo actualizar el pago"
-    );
-  }
-};
-
 // ============================================
 // VERIFICAR SI UNA PERSONA TIENE HUELLA
 // ============================================
@@ -449,12 +431,27 @@ export const hasFingerprint = async (
 // ============================================
 // CREAR PERSONA RÁPIDAMENTE (sin inscripción)
 // ============================================
+export interface PossibleDuplicate extends Omit<BackendPerson, "telefono" | "fecha_nacimiento"> {
+  telefono: string | null;
+  fecha_nacimiento: string | null;
+  motivos: string[];
+  ciExacto: boolean;
+}
+
+export class PossibleDuplicateError extends Error {
+  constructor(public readonly duplicados: PossibleDuplicate[], message: string) {
+    super(message);
+    this.name = "PossibleDuplicateError";
+  }
+}
+
 export const createPersonQuick = async (data: {
   nombres: string;
   apellidos: string;
   ci: string;
   telefono?: string;
   fechaNacimiento?: string | null;
+  confirmarDuplicadosIds?: number[];
 }): Promise<{
   alreadyExists: boolean;
   persona: {
@@ -470,6 +467,9 @@ export const createPersonQuick = async (data: {
     const response = await api.post("/inscription/people", data);
     return response.data;
   } catch (error: any) {
+    if (error.response?.status === 409 && error.response?.data?.code === "POSIBLE_DUPLICADO" && Array.isArray(error.response.data.duplicados)) {
+      throw new PossibleDuplicateError(error.response.data.duplicados, error.response.data.message || "Posible duplicado");
+    }
     console.error("Error creating person:", error);
     if (error.response?.data?.message) {
       throw new Error(error.response.data.message);

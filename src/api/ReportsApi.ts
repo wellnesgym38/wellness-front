@@ -176,6 +176,7 @@ export interface MovimientoFechaInscripcion {
   fechaVencimientoAnterior: string | null;
   fechaVencimientoNueva: string | null;
   descripcion: string;
+  motivo: string;
 }
 
 // ============================================

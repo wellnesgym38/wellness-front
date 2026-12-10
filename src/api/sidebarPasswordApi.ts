@@ -21,64 +21,13 @@ const api = axios.create({
   },
 });
 
-// Obtener userId del localStorage según tu estructura de datos
-const getCurrentUserId = (): number | null => {
-  try {
-    // Obtener userData del localStorage según tu estructura
-    const userDataStr = localStorage.getItem("userData");
-
-    if (!userDataStr) {
-      console.warn("No se encontró userData en localStorage");
-      return null;
-    }
-
-    const userData = JSON.parse(userDataStr);
-    console.log("UserData encontrado:", userData); // Para debug
-
-    // Según tu interfaz UserData, el campo es idusuario
-    if (userData && userData.idusuario) {
-      return userData.idusuario;
-    }
-
-    // También verificar otros campos posibles por si acaso
-    if (userData && userData.id) {
-      return userData.id;
-    }
-
-    console.warn("No se encontró idusuario en userData:", userData);
-    return null;
-  } catch (error) {
-    console.error("Error obteniendo userId del localStorage:", error);
-    return null;
-  }
-};
-
 export const changePassword = async (
   data: ChangePasswordRequest,
 ): Promise<ChangePasswordResponse> => {
   try {
-    // Obtener el userId actual
-    const userId = getCurrentUserId();
-
-    if (!userId) {
-      throw new Error(
-        "No se pudo identificar al usuario. Por favor, inicia sesión nuevamente.",
-      );
-    }
-
-    console.log("User ID obtenido para cambio de contraseña:", userId); // Para debug
-
-    // Enviar el userId junto con las contraseñas
-    const requestData = {
-      ...data,
-      userId: userId,
-    };
-
-    console.log("Enviando datos al servidor:", requestData); // Para debug
-
     const response = await api.post<ChangePasswordResponse>(
       "/change",
-      requestData,
+      data,
     );
     return response.data;
   } catch (error: any) {

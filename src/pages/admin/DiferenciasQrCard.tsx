@@ -46,7 +46,7 @@ const bs = (n: number) =>
     maximumFractionDigits: 2,
   })}`;
 
-export function DiferenciasQrCard() {
+export function DiferenciasQrCard({ sucursalId }: { sucursalId: string }) {
   const [mes, setMes] = useState<string>(() => mesDe(getBoliviaDate()));
   const [data, setData] = useState<DiferenciasQrResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -56,7 +56,7 @@ export function DiferenciasQrCard() {
     let cancelado = false;
     setLoading(true);
     setError(null);
-    getDiferenciasQr(mes)
+    getDiferenciasQr(mes, sucursalId)
       .then((res) => {
         if (!cancelado) setData(res);
       })
@@ -69,7 +69,7 @@ export function DiferenciasQrCard() {
     return () => {
       cancelado = true;
     };
-  }, [mes]);
+  }, [mes, sucursalId]);
 
   const moverMes = (delta: number) => {
     const [y, m] = mes.split("-").map(Number);

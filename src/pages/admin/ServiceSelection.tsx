@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -8,7 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon, AlertCircle, Users, Lock } from "lucide-react";
+import { CalendarIcon, AlertCircle, Users, Lock, Search, X } from "lucide-react";
 import {
   format,
   addDays,
@@ -25,6 +26,7 @@ import type { Service, ActiveSubscription } from "../../api/RegisterMemberApi";
 
 interface ServiceSelectionProps {
   services: Service[];
+  resetTrigger?: number;
   selectedServices: Service[];
   serviceDates: Record<number, { startDate: Date; endDate: Date }>;
   onServiceSelect: (service: Service, startDate: Date) => void;
@@ -62,6 +64,7 @@ const hasFutureSubscriptionOfSameType = (
 
 export default function ServiceSelection({
   services,
+  resetTrigger = 0,
   selectedServices,
   serviceDates,
   onServiceSelect,
@@ -75,6 +78,13 @@ export default function ServiceSelection({
   renderPersonDates,
   lockedServiceIds = [],
 }: ServiceSelectionProps) {
+  const [serviceSearch, setServiceSearch] = useState("");
+  useEffect(() => { setServiceSearch(""); }, [resetTrigger]);
+  const normalizeSearch = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const searchWords = normalizeSearch(serviceSearch).split(/\s+/).filter(Boolean);
+  const matchesSearch = (service: Service) => searchWords.every((word) => normalizeSearch(`${service.nombre} ${service.tipo}`).includes(word));
+  // Las selecciones siguen visibles para poder editar fechas o desmarcarlas.
+  const filteredServices = services.filter((service) => matchesSearch(service) || selectedServices.some((s) => s.idServicio === service.idServicio));
   const [refreshKey, setRefreshKey] = useState(0);
   const [prevPersonId, setPrevPersonId] = useState(selectedPersonId);
 
@@ -298,19 +308,6 @@ export default function ServiceSelection({
     return isDateDisabledForNormalSelection(date);
   };
 
-  const renderPersonRequirement = (requierePersonas: number) => {
-    if (requierePersonas >= 2) {
-      return (
-        <div className="text-xs text-primary flex items-center gap-1 mt-1">
-          <Users size={12} />
-          Requiere {requierePersonas} personas para inscribirse (Servicio
-          Grupal)
-        </div>
-      );
-    }
-    return null;
-  };
-
   const getVisitsText = (visitas: number | null): string => {
     if (visitas === null) return "Ingresos ilimitados";
     return `${visitas} ${visitas === 1 ? "ingreso" : "ingresos"}`;
@@ -321,15 +318,61 @@ export default function ServiceSelection({
   };
 
   return (
-    <Card className="border-border bg-card shadow-lg flex-1 flex flex-col min-h-0 max-h-[350px]">
-      <CardHeader className="pb-3 border-b border-border shrink-0">
-        <CardTitle className="text-lg text-foreground">
-          Servicios Disponibles
-        </CardTitle>
+    <Card className="border-0 bg-transparent shadow-none rounded-none min-w-0 flex flex-col h-full min-h-0">
+      <style>{`
+        .wellness-service-list { container: wellness-service / inline-size; display: flex; flex-direction: column; min-height: 0; flex: 1; }
+        .wellness-service-scroll { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; max-height: clamp(260px, 58dvh, 650px); }
+        @container wellness-register (min-width: 760px) { .wellness-service-scroll { flex: 1; max-height: none; } }
+        .wellness-service-row {
+          display: grid;
+          grid-template-columns: 20px minmax(0, 1fr) auto;
+          grid-template-areas: "check name price" ". details visits";
+          align-items: center;
+          gap: 3px 10px;
+        }
+        .wellness-service-head { display: none; }
+        .wellness-service-check { grid-area: check; }
+        .wellness-service-name { grid-area: name; min-width: 0; }
+        .wellness-service-details { grid-area: details; min-width: 0; }
+        .wellness-service-visits { grid-area: visits; min-width: 0; }
+        .wellness-service-price { grid-area: price; text-align: right; }
+        @container wellness-service (min-width: 520px) {
+          .wellness-service-row, .wellness-service-head {
+            display: grid;
+            grid-template-columns: 18px minmax(0, 1.8fr) minmax(65px, .7fr) minmax(65px, .65fr) minmax(70px, auto);
+            grid-template-areas: "check name details visits price";
+            align-items: center;
+            gap: 0 8px;
+          }
+        }
+      `}</style>
+      <CardHeader className="px-4 pt-3 pb-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <CardTitle className="shrink-0 text-base font-semibold text-foreground">
+            Servicios disponibles
+          </CardTitle>
+          <div className="relative flex-1 min-w-[132px] max-w-[220px]">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input value={serviceSearch} onChange={(e) => setServiceSearch(e.target.value)} placeholder="Buscar servicio..." aria-label="Buscar servicio" className="h-8 pl-8 pr-8 text-sm" />
+            {serviceSearch && <button type="button" aria-label="Limpiar búsqueda de servicios" onClick={() => setServiceSearch("")} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"><X size={14} /></button>}
+          </div>
+          <span className="ml-auto shrink-0 text-xs font-normal text-muted-foreground tabular-nums">{selectedServices.length} seleccionados</span>
+        </div>
+        {totalPersonsSelected === 0 && !disabled && (
+          <p className="text-sm text-muted-foreground">
+            Selecciona un cliente para habilitar los planes que requieren personas. Los servicios sin persona siguen disponibles.
+          </p>
+        )}
       </CardHeader>
-      <CardContent className="pt-4 overflow-auto flex-1 min-h-0 custom-scrollbar">
-        <div className="space-y-4">
-          {services.map((service) => {
+      <CardContent className="wellness-service-list px-4 pb-4 pt-0 min-w-0">
+        <div className="wellness-service-head px-2 py-2 bg-muted/30 rounded-t-md border-b border-border text-xs font-medium text-muted-foreground">
+          <span className="wellness-service-name">Servicio</span>
+          <span className="wellness-service-details">Duración</span>
+          <span className="wellness-service-visits">Ingresos</span>
+          <span className="wellness-service-price">Precio (Bs.)</span>
+        </div>
+        <div className="wellness-service-scroll divide-y divide-border">
+          {filteredServices.map((service) => {
             const isSelected = selectedServices.some(
               (s) => s.idServicio === service.idServicio
             );
@@ -349,79 +392,67 @@ export default function ServiceSelection({
 
             const isDateLocked = lockedServiceIds.includes(service.idServicio);
 
+            const personCountReason = getPersonCountMessage(service);
+            const countBlocked = !!disabledReason && disabledReason === personCountReason;
+
             return (
               <div
                 key={`${service.idServicio}-${refreshKey}`}
-                className="border border-border rounded-lg p-3 space-y-3 bg-muted/10"
+                className={cn("px-2 py-2 transition-colors", isSelected ? "bg-primary/10" : "hover:bg-muted/20")}
               >
-                <div className="flex items-start gap-3">
+                <div className="wellness-service-row">
                   <Checkbox
                     id={`service-${service.idServicio}`}
                     checked={isSelected}
                     onCheckedChange={() => handleServiceToggle(service)}
                     disabled={isDisabled}
-                    className="mt-1 border-primary data-[state=checked]:bg-primary data-[state=checked]:text-black"
+                    className="wellness-service-check border-primary data-[state=checked]:bg-primary data-[state=checked]:text-black"
                   />
-                  <div className="flex-1">
+                  <div className="wellness-service-name">
                     <Label
                       htmlFor={`service-${service.idServicio}`}
                       className={cn(
-                        "font-medium cursor-pointer text-foreground",
-                        isDisabled && "opacity-60"
+                        "text-sm leading-snug font-medium break-words",
+                        isDisabled ? "text-muted-foreground cursor-not-allowed" : "text-foreground cursor-pointer",
+                        isSelected && "text-primary"
                       )}
                     >
                       {service.nombre}
                     </Label>
-                    <div className="text-sm text-muted-foreground">
-                      {getVisitsText(service.visitas)} - Bs. {service.precio}
-                      {service.multisucursal && (
-                        <span className="ml-2 text-primary text-xs">
-                          (Multisucursal)
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-xs text-primary">
-                      Duración: {service.cantidadDuracion}{" "}
-                      {service.tipoDuracion === "dias" ? "días" : "meses"}
-                    </div>
-
-                    {renderPersonRequirement(service.requierePersonas)}
-
-                    {hasActiveSubscription &&
-                      !isDisabled &&
-                      activeEndDate &&
-                      !isGrupal && (
-                        <div
-                          className={cn(
-                            "text-xs flex items-center gap-1 mt-1",
-                            canScheduleFuture
-                              ? "text-orange-500"
-                              : "text-destructive"
-                          )}
-                        >
-                          <AlertCircle size={12} />
-                          {canScheduleFuture
-                            ? `Tiene una suscripción activa (vence el ${format(
-                                activeEndDate,
-                                "dd/MM/yyyy"
-                              )}) - Puede programar futuro`
-                            : `Tiene una suscripción activa (vence el ${format(
-                                activeEndDate,
-                                "dd/MM/yyyy"
-                              )}) - Su inscripción será reemplazada al confirmar`}
-                        </div>
-                      )}
-                    {disabledReason && (
-                      <div className="text-xs text-destructive flex items-center gap-1 mt-1">
-                        <AlertCircle size={12} />
-                        {disabledReason}
-                      </div>
+                    {service.requierePersonas !== 1 && (
+                      <span className="block text-xs text-muted-foreground" title={countBlocked ? disabledReason ?? undefined : undefined}>
+                        {service.requierePersonas === 0 ? "Sin persona requerida" : `Plan grupal · ${service.requierePersonas} personas`}
+                      </span>
+                    )}
+                    {service.multisucursal && (
+                      <span className="block text-xs text-muted-foreground">Multisucursal</span>
                     )}
                   </div>
+                  <div className="wellness-service-details text-xs leading-snug text-muted-foreground">
+                    <span>{service.cantidadDuracion} {service.tipoDuracion === "dias" ? (service.cantidadDuracion === 1 ? "día" : "días") : (service.cantidadDuracion === 1 ? "mes" : "meses")}</span>
+                  </div>
+                  <div className="wellness-service-visits text-xs leading-snug text-muted-foreground">
+                    {getVisitsText(service.visitas)}
+                  </div>
+                  <span className={cn("wellness-service-price whitespace-nowrap text-sm font-semibold tabular-nums", isSelected ? "text-primary" : "text-foreground")}>Bs. {service.precio}</span>
                 </div>
+                {hasActiveSubscription && !isDisabled && activeEndDate && !isGrupal && (
+                  <div className={cn("ml-7 mt-1.5 flex items-start gap-1.5 text-xs", canScheduleFuture ? "text-orange-500" : "text-destructive")}>
+                    <AlertCircle size={12} className="mt-0.5 shrink-0" />
+                    {canScheduleFuture
+                      ? `Suscripción activa hasta ${format(activeEndDate, "dd/MM/yyyy")} · Puede programar la nueva.`
+                      : `Suscripción activa hasta ${format(activeEndDate, "dd/MM/yyyy")} · Se reemplazará al confirmar.`}
+                  </div>
+                )}
+                {disabledReason && (!countBlocked || totalPersonsSelected > 0) && (
+                  <div className="ml-7 mt-1.5 flex items-start gap-1.5 text-xs text-muted-foreground">
+                    <AlertCircle size={12} className="mt-0.5 shrink-0" />
+                    {disabledReason}
+                  </div>
+                )}
 
                 {isSelected && !isGrupal && (
-                  <div className="ml-6 space-y-3">
+                  <div className="ml-7 mt-2 space-y-2 rounded-md border border-border bg-card/60 p-2">
                     {oneDay ? (
                       <div className="space-y-2">
                         <Label className="text-sm text-foreground">
@@ -437,7 +468,7 @@ export default function ServiceSelection({
                       </div>
                     ) : (
                       <>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-2 gap-2">
                           <div className="space-y-2">
                             <Label className="text-sm text-foreground flex items-center gap-1">
                               Fecha de Inicio{" "}
@@ -448,12 +479,10 @@ export default function ServiceSelection({
                             </Label>
 
                             {isDateLocked ? (
-                              <div className="p-2 border border-border rounded-md bg-muted/30 text-sm text-foreground h-10 flex items-center gap-2">
+                              <div className="px-2 py-1.5 border border-border rounded-md bg-muted/30 text-xs text-foreground min-h-9 flex flex-wrap items-center gap-1">
                                 <CalendarIcon className="h-4 w-4 text-orange-500" />
                                 {dates?.startDate
-                                  ? format(dates.startDate, "PPP", {
-                                      locale: es,
-                                    })
+                                  ? format(dates.startDate, "dd/MM/yyyy")
                                   : "Fecha fijada"}
                               </div>
                             ) : (
@@ -461,14 +490,12 @@ export default function ServiceSelection({
                                 <PopoverTrigger asChild>
                                   <Button
                                     variant="outline"
-                                    className="w-full justify-start text-left font-normal border-border bg-input text-foreground hover:bg-muted"
+                                    className="w-full h-auto min-h-9 justify-start whitespace-normal text-left text-xs font-normal border-border bg-input text-foreground hover:bg-muted px-2"
                                     disabled={disabled}
                                   >
-                                    <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
+                                    <CalendarIcon className="mr-1 h-3.5 w-3.5 shrink-0 text-primary" />
                                     {dates?.startDate
-                                      ? format(dates.startDate, "PPP", {
-                                          locale: es,
-                                        })
+                                      ? format(dates.startDate, "dd/MM/yyyy")
                                       : "Seleccionar fecha"}
                                   </Button>
                                 </PopoverTrigger>
@@ -505,9 +532,9 @@ export default function ServiceSelection({
                             <Label className="text-sm text-foreground">
                               Fecha de Vencimiento
                             </Label>
-                            <div className="p-2 border border-border rounded-md bg-muted/30 text-sm text-foreground h-10 flex items-center">
+                            <div className="px-2 py-1.5 border border-border rounded-md bg-muted/30 text-xs text-foreground min-h-9 flex items-center break-words">
                               {dates?.endDate
-                                ? format(dates.endDate, "PPP", { locale: es })
+                                ? format(dates.endDate, "dd/MM/yyyy")
                                 : "Se calculará automáticamente"}
                             </div>
                           </div>
@@ -531,6 +558,9 @@ export default function ServiceSelection({
             );
           })}
 
+          {services.length > 0 && searchWords.length > 0 && !services.some(matchesSearch) && (
+            <div className="text-center text-muted-foreground py-6 text-sm">No se encontraron servicios.{selectedServices.length > 0 ? " Se conservan los seleccionados." : ""}</div>
+          )}
           {services.length === 0 && (
             <div className="text-center text-muted-foreground py-8">
               No hay servicios disponibles en esta sucursal

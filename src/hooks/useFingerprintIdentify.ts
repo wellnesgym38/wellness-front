@@ -5,6 +5,8 @@ import { getStoredUserData } from '@/api/loginapi';
 interface UseFingerprintReaderOptions {
   onVerified: (personaCI: string) => void;
   enabled?: boolean;
+  /** Al cambiar, se reconecta para comparar con las personas de esa sucursal */
+  sucursalId?: number | null;
   autoRestart?: boolean;
   restartDelay?: number;
 }
@@ -12,6 +14,7 @@ interface UseFingerprintReaderOptions {
 export const useFingerprintIdentify = ({
   onVerified,
   enabled = true,
+  sucursalId,
 }: Omit<UseFingerprintReaderOptions, 'autoRestart' | 'restartDelay'>) => {
   const [message, setMessage] = useState<string>('');
   const [isUnavailable, setIsUnavailable] = useState<boolean>(false);
@@ -224,7 +227,7 @@ export const useFingerprintIdentify = ({
       };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled]);
+  }, [enabled, sucursalId]);
 
   return {
     message,

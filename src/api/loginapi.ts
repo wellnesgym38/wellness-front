@@ -104,11 +104,15 @@ export const verifyToken = async (token: string) => {
   try {
     const response = await axios.get(`${API_URL}/login/verify`, {
       headers: { Authorization: `Bearer ${token}` },
-      timeout: 5000,
+      timeout: 15000,
     });
     return { isValid: response.data.success, user: response.data.user };
   } catch (error) {
-    return { isValid: false };
+    // Solo se cierra la sesión si el servidor la rechaza. Si tarda en
+    // despertar o se corta internet, no se pierde la sucursal elegida.
+    const rechazada =
+      axios.isAxiosError(error) && error.response?.status === 401;
+    return { isValid: false, rechazada };
   }
 };
 
