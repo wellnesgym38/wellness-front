@@ -50,9 +50,9 @@ const HORARIOS = [
     numeros: [6],
   },
   {
-    dias: "Domingos",
+    dias: "Domingos y feriados",
     horas: "9:00 AM - 1:00 PM",
-    nota: "Horario especial de fin de semana",
+    nota: "Horario especial de domingos y feriados",
     numeros: [0],
   },
 ];
